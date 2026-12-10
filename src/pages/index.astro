@@ -1,18 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/home/Hero.astro';
-import FamilyIndex from '../components/home/FamilyIndex.astro';
 import Socials from '../components/home/Socials.astro';
 import ProductCard from '../components/ProductCard.astro';
 import SectionHead from '../components/ui/SectionHead.astro';
 import Faq from '../components/ui/Faq.astro';
 import Icon from '../components/ui/Icon.astro';
 import Pic from '../components/ui/Pic.astro';
-import { productUrl } from '../data/products';
 import { visibleProducts } from '../lib/catalog';
 import { cachePage, getCatalog, liveOf } from '../lib/cms';
 import { getHome, homeIsLive } from '../lib/home';
-import { brandUrl, DECANTS_URL } from '../lib/categories';
+import { DECANTS_URL } from '../lib/categories';
 import { itemList } from '../lib/seo';
 import { waLink } from '../config/site';
 
@@ -30,14 +28,6 @@ const cats = [
   { href: '/productos/', kicker: H.formats.bottleKicker, title: H.formats.bottleTitle, text: H.formats.bottleText, img: H.formats.bottleImage, alt: H.formats.bottleTitle },
   { href: DECANTS_URL, kicker: H.formats.decantKicker, title: H.formats.decantTitle, text: H.formats.decantText, img: H.formats.decantImage, alt: H.formats.decantTitle, tone: typeof H.formats.decantImage === 'string' ? '' : 'brightness-[.78] saturate-[.85]' },
 ];
-// optical balance between logo shapes
-const ROW_W = { small: 'max-w-[175px]', normal: 'max-w-[220px]', large: 'max-w-[240px]' };
-const HOUSE_H = { small: 'h-[clamp(56px,6vw,80px)]', normal: 'h-[clamp(64px,7vw,96px)]', large: 'h-[clamp(96px,10vw,136px)]' };
-const brandRow = H.brandList.filter((b) => b.inRow && b.logo && products.some((p) => p.brand === b.name));
-const houses = H.brandList
-  .filter((b) => b.house)
-  .map((b) => ({ ...b, items: b.house!.slugs.map(bySlug).filter((p) => !!p) }))
-  .filter((b) => b.items.length && b.house!.image);
 const scenes = H.hero.scenes.map(bySlug).filter((p) => !!p);
 ---
 <Base overlay description="Perfumes árabes originales en Perú: Lattafa, Armaf, Afnan y Rasasi en frasco de 100 ml o decants de 3 y 5 ml. Envío a todo el país y asesoría por WhatsApp." jsonLd={[itemList(collection, Astro.site, 'Colección EJH PRIVÉ')]}>
@@ -114,54 +104,6 @@ const scenes = H.hero.scenes.map(bySlug).filter((p) => !!p);
       </figure>
     </div>
   </section>
-
-  <!-- 4 · olfactive families: editorial index with floating preview -->
-  <FamilyIndex products={products} content={H.families} />
-
-  <!-- 5 · houses -->
-  {(houses.length > 0 || brandRow.length > 0) && (
-  <section aria-labelledby="h-brands" class="overflow-hidden bg-[linear-gradient(180deg,#170E1D,#1F1229)] pt-[clamp(72px,10vw,140px)]">
-    <div class="wrap flex flex-col gap-[clamp(56px,8vw,112px)]">
-      <SectionHead id="h-brands" title={H.brands.title} em={H.brands.titleAccent} align="center" />
-      {houses.map((h, i) => (
-        <article class:list={['grid items-center gap-[clamp(28px,5vw,72px)] md:grid-cols-[1.15fr_1fr]', i % 2 && 'md:grid-cols-[1fr_1.15fr] md:[&>*:first-child]:order-2']} aria-labelledby={`house-${i}`}>
-          <a href={productUrl(h.items[0]!)} class="group relative block aspect-[16/10] overflow-hidden rounded-[22px]" data-clip data-cursor="Ver">
-            <div class="absolute -inset-y-[4%] inset-x-0" data-parallax="6">
-              <Pic src={h.house!.image!} alt={h.house!.imageAlt} widths={[700, 1100, 1600]} sizes="(min-width: 768px) 55vw, 92vw" class:list={['size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-out-expo)] group-hover:scale-105', h.house!.pos]} />
-            </div>
-          </a>
-          <div class="flex flex-col gap-5" data-reveal>
-            <h3 id={`house-${i}`} class="m-0">
-              {h.logo
-                ? <Pic src={h.logo} alt={h.name} height={272} class:list={['w-auto max-w-[280px] object-contain object-left', HOUSE_H[h.logoSize]]} />
-                : <span class="font-serif text-[clamp(2.4rem,4vw,3.4rem)] leading-none">{h.name}</span>}
-            </h3>
-            <p class="max-w-[28rem] leading-relaxed text-[#D8CCB8]">{h.house!.text}</p>
-            <ul class="flex flex-wrap gap-2">
-              {h.items.map((p) => <li><a href={productUrl(p!)} class="btn btn-ghost h-10 px-4 text-[13px]">{p!.name}</a></li>)}
-            </ul>
-          </div>
-        </article>
-      ))}
-    </div>
-    <!-- brand row: official logos -->
-    {brandRow.length > 0 && (
-    <nav aria-label="Comprar por marca" class="mt-[clamp(56px,7vw,96px)] pb-[clamp(56px,7vw,96px)]">
-      <ul class="wrap grid grid-cols-2 items-center gap-x-6 gap-y-10 lg:grid-cols-4" data-reveal>
-        {brandRow.map((b) => (
-          <li>
-            <a href={brandUrl(b.name)} class="group mx-auto flex h-24 items-center justify-center px-4" aria-label={`Ver fragancias de ${b.name}`}>
-              <span class:list={['flex h-full w-full items-center justify-center', ROW_W[b.logoSize]]}>
-                <Pic src={b.logo!} alt={b.name} height={192} class="max-h-full w-auto max-w-full object-contain opacity-70 transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105 group-hover:opacity-100" />
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    )}
-  </section>
-  )}
 
   <!-- 6 · promise + manifesto -->
   <section aria-labelledby="h-trust" class="surface-onyx py-[clamp(72px,10vw,140px)]">
