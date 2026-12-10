@@ -45,8 +45,8 @@ export interface Product {
 // Prices and stock live in the CMS (cms/ → Productos); see src/lib/cms.ts.
 
 export const FORMATS: { id: FormatId; size: string; kind: 'Decant' | 'Frasco'; detail: string }[] = [
-  { id: '3', size: '3 ml', kind: 'Decant', detail: '≈ 40 atomizaciones' },
-  { id: '5', size: '5 ml', kind: 'Decant', detail: '≈ 70 atomizaciones' },
+  { id: '3', size: '3 ml', kind: 'Decant', detail: '≈ 60 atomizaciones' },
+  { id: '5', size: '5 ml', kind: 'Decant', detail: '≈ 80 atomizaciones' },
   { id: '100', size: '100 ml', kind: 'Frasco', detail: 'Original sellado' },
 ];
 

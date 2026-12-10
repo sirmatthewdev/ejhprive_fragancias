@@ -55,11 +55,11 @@ const DEFAULTS = {
     kicker: 'Decants EJH', title: 'Pruébalo en tu piel', titleAccent: 'antes de elegir tu frasco.',
     text: 'Fraccionamos cada fragancia directamente del frasco original, en atomizadores de vidrio sellados y etiquetados con nombre, volumen y lote.',
     steps: [
-      { title: 'Elige fragancia y tamaño', text: 'Decant de 3 ml (≈ 40 atomizaciones) o 5 ml (≈ 70).' },
+      { title: 'Elige fragancia y tamaño', text: 'Decant de 3 ml (≈ 60 atomizaciones) o 5 ml (≈ 80).' },
       { title: 'Lo fraccionamos del original', text: 'Sin diluir ni alterar, en vidrio sellado y etiquetado.' },
       { title: 'Recíbelo y pruébalo', text: 'Si te enamora, pasa al frasco de 100 ml.' },
     ],
-    chips: [{ value: '3 ml', label: '≈ 40 atomizaciones' }, { value: '5 ml', label: '≈ 70 atomizaciones' }, { value: 'Set ×3', label: 'Tres decants a elección' }],
+    chips: [{ value: '3 ml', label: '≈ 60 atomizaciones' }, { value: '5 ml', label: '≈ 80 atomizaciones' }, { value: 'Set ×3', label: 'Tres decants a elección' }],
     button: 'Elegir mis decants', image: decantsSilk as Img, caption: 'Decants EJH', captionDetail: '3 ml · 5 ml',
   },
   families: { kicker: 'Encuentra tu firma', title: 'Por familia olfativa', lead: 'Si ya sabes qué te gusta, empieza por aquí.' },

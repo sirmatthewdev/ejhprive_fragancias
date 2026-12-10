@@ -13,8 +13,8 @@ export const ProductPage: GlobalConfig = {
       fields: [{
         type: 'row',
         fields: [
-          { name: 'format3', label: 'Detalle del decant 3 ml', type: 'text', admin: { placeholder: '≈ 40 atomizaciones' } },
-          { name: 'format5', label: 'Detalle del decant 5 ml', type: 'text', admin: { placeholder: '≈ 70 atomizaciones' } },
+          { name: 'format3', label: 'Detalle del decant 3 ml', type: 'text', admin: { placeholder: '≈ 60 atomizaciones' } },
+          { name: 'format5', label: 'Detalle del decant 5 ml', type: 'text', admin: { placeholder: '≈ 80 atomizaciones' } },
           { name: 'format100', label: 'Detalle del frasco 100 ml', type: 'text', admin: { placeholder: 'Original sellado' } },
         ],
       }],

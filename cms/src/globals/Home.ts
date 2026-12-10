@@ -69,7 +69,7 @@ export const Home: GlobalConfig = {
             {
               name: 'chips', label: 'Recuadros', type: 'array', maxRows: 3,
               admin: { description: 'Hasta 3. El último va resaltado. Vacío = 3 ml, 5 ml y Set ×3.' },
-              fields: [row(t('value', 'Valor', '3 ml'), t('label', 'Detalle', '≈ 40 atomizaciones'))],
+              fields: [row(t('value', 'Valor', '3 ml'), t('label', 'Detalle', '≈ 60 atomizaciones'))],
             },
             t('button', 'Botón', 'Elegir mis decants'),
             row(img('image', 'Foto vertical'), t('caption', 'Leyenda de la foto', 'Decants EJH'), t('captionDetail', 'Leyenda (detalle)', '3 ml · 5 ml')),
