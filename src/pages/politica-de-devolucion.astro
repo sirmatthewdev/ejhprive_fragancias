@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import { isPlaceholder } from '../lib/seo';
+import { RETURNS } from '../config/site';
 
 const sections = [
-  { id: 'devoluciones', title: 'Cambios y devoluciones', body: ['[Plazo y condiciones a confirmar por EJH PRIVÉ.]', 'Por razones de higiene, los decants y los frascos abiertos solo se aceptan si presentan una falla de origen. Los frascos sellados pueden devolverse en su empaque original y sin uso.'] },
+  { id: 'devoluciones', title: 'Cambios y devoluciones', body: [`Puedes devolver un frasco sellado, sin abrir y en su empaque original, dentro de los ${RETURNS.days} días de recibirlo. El envío de la devolución lo paga el cliente.`, 'Por razones de higiene, los decants y los frascos abiertos solo se aceptan si presentan una falla de origen.', 'Escríbenos por WhatsApp para coordinar el cambio o la devolución.'] },
   { id: 'reclamaciones', title: 'Libro de Reclamaciones', body: ['Conforme al Código de Protección y Defensa del Consumidor (Ley N.º 29571), ponemos a tu disposición un Libro de Reclamaciones virtual. Al registrar tu reclamo o queja recibes un número de hoja y te respondemos en un plazo máximo de 15 días hábiles.'], link: { href: '/libro-de-reclamaciones/', label: 'Ir al Libro de Reclamaciones' } },
   { id: 'terminos', title: 'Términos y condiciones', body: ['[Términos de venta a redactar con asesoría legal de EJH PRIVÉ: precios en soles (S/), disponibilidad, medios de pago y envíos.]'] },
   { id: 'privacidad', title: 'Privacidad', body: ['Usamos tus datos de contacto solo para gestionar tu pedido y, si lo aceptas, enviarte novedades. No los compartimos con terceros. Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición escribiéndonos, conforme a la Ley N.º 29733 de Protección de Datos Personales y su reglamento.'] },

@@ -23,6 +23,25 @@ export const SITE = {
   },
 };
 
+/**
+ * Shipping and returns: the same numbers feed the visible text (Cómo comprar, Cambios y devoluciones, FAQ)
+ * and the structured data Google reads, so they can't disagree. Change a term here and it changes everywhere.
+ */
+export const SHIPPING = {
+  carrier: 'Shalom',
+  minCost: 10, // S/, depends on the destination
+  maxCost: 25,
+  freeOver: 300, // S/: orders above this ship free
+  handlingDays: [1, 2] as const, // 24 a 48 horas hábiles
+  transitDays: [2, 3] as const, // 48 a 72 horas with the carrier
+};
+
+export const RETURNS = {
+  days: 7, // sealed bottles only, in their original packaging
+  customerPaysShipping: true,
+  path: '/politica-de-devolucion/',
+};
+
 export const NAV = [
   { label: 'Inicio', href: '/' },
   { label: 'Productos', href: '/productos/' },
