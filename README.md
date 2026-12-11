@@ -89,7 +89,7 @@ docs/SEO-*.md             informe SEO y guía de Search Console / Analytics
 
 1. Cargar precios de decants y stock real desde el panel (los frascos ya tienen S/ 139 y Hawas Ice S/ 159).
 2. Cargar los datos de contacto, la razón social, el RUC y la dirección fiscal (se muestran en el Libro de Reclamaciones y el footer) y el dominio en `src/config/site.ts` y `astro.config.mjs` (`site`).
-3. Redactar los textos legales en `src/pages/politica-de-devolucion.astro`. Configurar un adaptador de correo en el panel (por ejemplo Resend) para enviar al consumidor la copia de su hoja de reclamación.
+3. Redactar los textos legales que faltan (términos) en `src/pages/politica-de-devolucion.astro`; cambios y devoluciones ya están, y sus plazos se editan en `src/config/site.ts` (`RETURNS`). Configurar un adaptador de correo en el panel (por ejemplo Resend) para enviar al consumidor la copia de su hoja de reclamación.
 4. Desplegar el panel (`cms/`) en Vercel o Railway con Postgres, configurando `PAYLOAD_SECRET`, `DATABASE_URL`, `CMS_URL` y `STORE_URL`.
 5. Desplegar la tienda en **Vercel** (adaptador `@astrojs/vercel`, ya configurado): importar el repo con la raíz del proyecto como directorio y cargar estas variables de entorno:
    - `CMS_URL` y `CMS_API_KEY`: URL pública del panel y la API key del usuario «Tienda (API)». Sin ellas la tienda funciona igual, pero con precios «A confirmar» y sin registrar pedidos ni reclamos en el panel.

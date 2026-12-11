@@ -2,6 +2,16 @@
 
 Fecha: 25/11/2026 · Rama: `seo-google-search` · Sin publicar en producción.
 
+## Actualización 10/12/2026: envío y devoluciones para Google
+
+Publicado en `main` y validado en Search Console: la prueba de resultados enriquecidos da todo válido y Fichas de comerciantes no muestra problemas críticos.
+
+- Cada `Offer` lleva `shippingDetails` (Perú, hasta S/ 25, preparación de 1 a 2 días, tránsito de 2 a 3) y `hasMerchantReturnPolicy`. Para el frasco de 100 ml: 7 días, `ReturnByMail` y envío a cargo del cliente. Para los decants: `MerchantReturnNotPermitted`, porque solo se aceptan con falla de origen.
+- `OnlineStore` lleva `hasShippingService`: hasta S/ 25 en compras de hasta S/ 300 y gratis por encima.
+- Los términos están en un solo lugar: `SHIPPING` y `RETURNS` en `src/config/site.ts`. De ahí salen el JSON-LD, «Cómo comprar» y «Cambios y devoluciones». Las preguntas frecuentes del panel se editan a mano.
+- Los decants de los 7 perfumes que no tenían precio quedaron a S/ 10 y S/ 15, agotados hasta que haya stock. Así ya no aparece «A confirmar».
+- Sin `aggregateRating` ni `review` hasta tener reseñas reales en la web.
+
 ## Estado por área
 
 Leyenda: ✅ implementado y probado · 🟡 implementado, falta validación externa · 🔧 pendiente de configuración manual · ➖ no aplica
@@ -12,7 +22,7 @@ Leyenda: ✅ implementado y probado · 🟡 implementado, falta validación exte
 | Robots.txt | ✅ | Privadas y filtros del catálogo bloqueados; `/sistema/` abierto para que se lea su `noindex` |
 | Canonical | ✅ | Siempre `https://www.`, con barra final y sin parámetros. Sin barra → 308 (reglas evaluadas con el motor de rutas de Vercel; falta verlas en un despliegue) |
 | Metadatos | ✅ | Títulos y descripciones únicos en las 30 URL de prueba; Open Graph y Twitter completos |
-| Schema.org | 🟡 | Precios de los datos estructurados = precios visibles (comprobado en todas las fichas). Falta la prueba de resultados enriquecidos de Google, que exige la URL publicada |
+| Schema.org | ✅ | Precios = precios visibles; envío y devoluciones por oferta; prueba de resultados enriquecidos superada (10/12/2026) |
 | Productos | ✅ | Precio por formato visible; una ficha por perfume; variantes como `ProductGroup` |
 | Categorías | ✅ | Decants, hombre, mujer, unisex, marcas y familias. «Diseñador»: ➖ hoy no hay productos |
 | Core Web Vitals | 🟡 | Home y ficha dentro del objetivo en laboratorio; catálogo en 3,4 s de LCP (antes 3,7 s). Faltan datos reales de usuarios |
@@ -49,7 +59,7 @@ Leyenda: ✅ implementado y probado · 🟡 implementado, falta validación exte
 
 - **Metadatos** (`src/layouts/Base.astro`, `src/lib/seo.ts`): patrón `X | EJH PRIVÉ`, título de producto que se acorta para caber en ~60 caracteres, `max-image-preview:large`, `es-PE`. Sin `hreflang`: hay un solo idioma y país.
 - **Categorías** (`src/lib/categories.ts`): salen del catálogo en vivo. Con menos de 2 productos con ficha quedan en `noindex` y fuera del sitemap; con 0, 404. Los textos usan solo datos del panel y de las fichas. Los filtros del catálogo siguen funcionando igual.
-- **Datos estructurados:** `OnlineStore` (subtipo de `Organization`) + `WebSite` en todas las páginas; `ProductGroup`/`Product`/`Offer` en PEN; `CollectionPage` + `ItemList` en listados; `BreadcrumbList`; `FAQPage` en Cómo comprar. **Sin** valoraciones, SKU, política de devolución ni costos de envío, porque no hay datos reales. Un formato sin precio no se declara. Sin `SearchAction`: Google retiró esa función.
+- **Datos estructurados:** `OnlineStore` (subtipo de `Organization`) + `WebSite` en todas las páginas; `ProductGroup`/`Product`/`Offer` en PEN; `CollectionPage` + `ItemList` en listados; `BreadcrumbList`; `FAQPage` en Cómo comprar. **Sin** valoraciones ni SKU. Envío y devoluciones: ver la actualización del 10/12/2026. Un formato sin precio no se declara. Sin `SearchAction`: Google retiró esa función.
 - **Fichas:** precio por formato, enlaces a género y familia, miga con la marca, caché de respaldo de 24 h a 1 h para que Google no lea una disponibilidad vieja.
 - **Rendimiento:** fuentes propias, una sola foto prioritaria por listado, tamaños de imagen intermedios, botón de bolsa hidratado en reposo.
 - **Analítica:** `view_item_list`, `select_item` y `remove_from_cart` nuevos; lo visto antes de aceptar cookies se envía solo si se aceptan.
@@ -130,9 +140,9 @@ El catálogo de prueba fue un panel simulado con los 12 perfumes y casos límite
 3. **`PUBLIC_GTM_ID=GTM-NWLRTWMC`** en Vercel y volver a desplegar; confirmar ahí que `SITE_URL=https://www.ejhprive.com`.
 4. **Datos del usuario en GA4:** desactivar la recopilación automática o actualizar la política de privacidad.
 5. **Fotos propias** de producto (4:5, mínimo 1200 × 1500).
-6. **Textos legales:** devoluciones, términos, razón social, RUC, dirección y correo. Mientras tanto esas secciones dicen «Estamos preparando esta sección».
-7. **Panel:** escribir «French Avenue» y «Dumont» sin mayúsculas sostenidas (la marca no coincide con «Marcas» y su logo no aparece); cargar precios de decants de Nitro Red; registrar aperturas de frasco, porque casi todos los decants figuran agotados; revisar «Inspirado en God of Fire…» en Vulcan Feu (marca de terceros).
+6. **Textos legales:** términos, razón social, RUC, dirección y correo. Mientras tanto esas secciones dicen «Estamos preparando esta sección».
+7. **Panel:** escribir «French Avenue» y «Dumont» sin mayúsculas sostenidas (la marca no coincide con «Marcas» y su logo no aparece); registrar aperturas de frasco, porque casi todos los decants figuran agotados; revisar «Inspirado en God of Fire…» en Vulcan Feu (marca de terceros).
 8. **Concentración** (EDP/EDT) de cada perfume: confirmarla para sumar un campo en el panel.
-9. Tras publicar: prueba de resultados enriquecidos, PageSpeed Insights y envío del sitemap.
+9. Tras publicar: PageSpeed Insights y envío del sitemap (la prueba de resultados enriquecidos ya se hizo).
 
 Riesgo menor conocido: `/cms-api/media` lista públicamente los nombres de las fotos subidas. No contiene datos privados y la tienda lo necesita para leer las imágenes compartidas.
