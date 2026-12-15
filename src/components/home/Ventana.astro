@@ -15,7 +15,7 @@ const [w1, ...rest] = D.title.split(' ');
 const w2 = rest.join(' ');
 const letters = (s: string) => [...s];
 ---
-<section id="decants" class="escena ventana text-plum" style="--largo:160svh" aria-labelledby="h-ventana" data-ventana>
+<section id="decants" class="escena ventana text-plum" style="--largo:220svh" aria-labelledby="h-ventana" data-ventana>
   <div class="escena__palco">
     <h2 id="h-ventana" class="sr-only">{D.title} {D.titleAccent}</h2>
     <p class="ventana__frase ventana__frase--a" aria-hidden="true">{letters(w1).map((c) => <span class="l">{c}</span>)}</p>
@@ -82,7 +82,7 @@ const letters = (s: string) => [...s];
     const p = { v: 0 };
     gsap.to(p, {
       v: 1, ease: 'none',
-      scrollTrigger: { trigger: root, start: 'top top', end: () => `+=${Math.round((root.offsetHeight - innerHeight * 1.6) * 0.72)}`, scrub: 0.5 /* done well before the next sheet rises: the closing text needs time to be read */, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: root, start: 'top top', end: () => `bottom-=${Math.round(innerHeight * 0.6)} bottom` /* full size just as the next sheet starts to rise */, scrub: 0.6, invalidateOnRefresh: true },
       onUpdate: () => {
         const e = p.v < 0.5 ? 4 * p.v ** 3 : 1 - (-2 * p.v + 2) ** 3 / 2; // ease in-out cubic
         const s = MIN + (1 - MIN) * e;

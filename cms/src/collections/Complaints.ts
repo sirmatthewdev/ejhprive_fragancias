@@ -1,6 +1,7 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { isAdmin, isTeam, isTeamOrStore } from '../access'
 import { limitWebComplaint } from '../limits'
+import { lockNumbering } from '../locks'
 
 /** Response deadline: 15 business days (Mon–Fri; public holidays are not discounted). */
 function addBusinessDays(from: Date, days: number) {
@@ -14,10 +15,11 @@ function addBusinessDays(from: Date, days: number) {
 
 const beforeChange: CollectionBeforeChangeHook = async ({ data, operation, originalDoc, req }) => {
   if (operation === 'create') {
+    await lockNumbering(req, 'complaints')
     if (req.user?.role === 'storefront') await limitWebComplaint(req, data.consumer?.docNumber)
     const now = new Date()
     const year = now.getFullYear()
-    const last = await req.payload.find({ collection: 'complaints', where: { number: { like: `-${year}` } }, sort: '-createdAt', limit: 1, depth: 0, req, overrideAccess: true })
+    const last = await req.payload.find({ collection: 'complaints', where: { number: { like: `-${year}` } }, sort: '-id', limit: 1, depth: 0, req, overrideAccess: true })
     const n = Number(String(last.docs[0]?.number ?? '0').split('-')[0]) + 1
     data.number = `${String(n).padStart(6, '0')}-${year}`
     data.status = 'pendiente'

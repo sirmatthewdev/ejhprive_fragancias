@@ -1,60 +1,107 @@
 ---
-/** Last scene: the personal-advice call, two bottles on a lit pedestal under a slow field of sparks. */
+/**
+ * Last scene: the personal-advice call. A still, full-bleed stage while the footer slides over it: words at the left,
+ * two bottles of the cover on a lit stand at the right. What is typed goes to WhatsApp; nothing is stored.
+ */
 import { Image } from 'astro:assets';
-import Icon from '../ui/Icon.astro';
 import type { Product } from '../../data/products';
 import type { HomeContent } from '../../lib/home';
 import { CUT, cutoutOf } from '../../lib/cutouts';
 import { DECANTS_URL } from '../../lib/categories';
-import { waLink } from '../../config/site';
+import { SITE } from '../../config/site';
 
 interface Props { cta: HomeContent['cta']; products: Product[] }
 const { cta, products } = Astro.props;
-const pair = products.filter((p) => cutoutOf(p.slug)).slice(0, 2);
-// deterministic sparks (no layout shift, same on every render)
-const sparks = Array.from({ length: 46 }, (_, i) => ({ x: (i * 37) % 100, y: (i * 53) % 70, d: ((i * 7) % 10) / 2, s: 1 + (i % 3) }));
+const cuts = products.flatMap((p) => cutoutOf(p.slug) ?? []);
+// the second spot is narrow: the first slim bottle of the cover, so it never sits on top of the big one
+const second = cuts.slice(1).find((c) => c.width / c.height < 0.5) ?? cuts[1];
+const pair = [cuts[0], second].filter((c) => !!c).map((src) => ({ src }));
+// deterministic gold dust, only around the bottles (same on every render)
+const dust = Array.from({ length: 44 }, (_, i) => ({ x: 46 + ((i * 37) % 54), y: (i * 53) % 84, d: ((i * 7) % 10) / 2, s: 1 + (i % 3) * 0.7 }));
 ---
 <section class="escena cierre text-cream" style="--largo:100svh" aria-labelledby="h-cierre" data-cierre>
-  <div class="escena__palco flex items-start pt-[100px] md:items-center md:pt-0"> <!-- phone: below the floating header; bottles sized to fit -->
-    <div class="cierre__ceu pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-      {sparks.map((p) => <i style={`left:${p.x}%;top:${p.y}%;width:${p.s}px;height:${p.s}px;animation-delay:-${p.d}s`}></i>)}
+  <div class="escena__palco cierre__palco">
+    <div class="cierre__foto" aria-hidden="true">
+      {dust.map((p) => <i style={`left:${p.x}%;top:${p.y}%;width:${p.s}px;height:${p.s}px;animation-delay:-${p.d}s`}></i>)}
+      <span class="cierre__pedestal"></span>
+      {pair.map((b, i) => (
+        <span class={`cierre__frasco cierre__frasco--${i}`}>
+          <Image src={b.src} alt="" width={CUT.width(b.src)} quality={CUT.quality} format={CUT.format} loading="lazy" decoding="async" />
+        </span>
+      ))}
     </div>
-    <div class="wrap grid w-full items-center gap-6 md:grid-cols-2 md:gap-10">
-      <div class="flex max-w-[30rem] flex-col gap-5">
-        <p class="text-[12.5px] font-medium text-lilac" data-reveal-self>{cta.kicker}</p>
-        <h2 id="h-cierre" class="font-serif text-[clamp(2.1rem,4vw,3.7rem)] leading-[.96] tracking-[-0.01em]" data-split>{cta.title}</h2>
-        <p class="leading-relaxed text-[#D8CCB8]" data-reveal-self>{cta.text}</p>
-        <div class="mt-2 flex flex-wrap gap-3" data-reveal-self>
-          <a href={waLink(cta.whatsappMessage)} target="_blank" rel="noopener" class="btn btn-cream btn-fill h-14 px-8" data-magnetic><Icon name="chat" size={18} /> {cta.primary}</a>
-          <a href={DECANTS_URL} class="btn btn-ghost h-14 px-7">{cta.secondary}</a>
-        </div>
-      </div>
-      <div class="cierre__palco relative mx-auto flex h-[min(34svh,290px)] w-full max-w-[560px] md:h-[min(56svh,520px)] items-end justify-center gap-[4%]" aria-hidden="true" data-cierre-frascos>
-        {pair.map((p, i) => (
-          <Image src={cutoutOf(p.slug)!} alt="" width={CUT.width(cutoutOf(p.slug)!)} quality={CUT.quality} format={CUT.format} class:list={['relative z-10 w-auto max-w-[46%] object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/.6)]', i === 0 ? 'h-[92%]' : 'h-[74%]']} />
-        ))}
-        <span class="cierre__pedestal"></span>
-      </div>
+    <div class="cierre__txt mx-auto flex w-[min(1280px,100%-80px)] flex-col items-start gap-[22px] max-sm:w-[calc(100%-40px)]">
+      <p class="text-[13px] font-medium text-lilac">{cta.kicker}</p>
+      <h2 id="h-cierre" class="max-w-[6.2em] font-serif text-[clamp(2.5rem,5vw,4rem)] leading-none tracking-[-0.035em]" data-split>{cta.title}</h2>
+      <form class="cierre__lista" action={`https://wa.me/${SITE.whatsapp}`} method="get" target="_blank" rel="noopener" data-cierre-form data-msg={cta.whatsappMessage}>
+        <label class="sr-only" for="cierre-gusto">¿Qué perfume o aroma te gusta?</label>
+        <input id="cierre-gusto" name="text" type="text" maxlength="120" autocomplete="off" placeholder="Ej.: vainilla" />
+        <button type="submit" class="group">
+          <span>{cta.primary}</span>
+          <span class="cierre__seta" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 14 14 6M7.5 6H14v6.5"></path></svg></span>
+        </button>
+      </form>
+      <p class="max-w-[44ch] text-[13px] leading-normal text-cream/70">{cta.text} <a href={DECANTS_URL} class="underline underline-offset-[3px] hover:text-cream">{cta.secondary}</a>.</p>
     </div>
   </div>
 </section>
 
 <style>
-  .cierre { background: radial-gradient(50% 60% at 72% 40%, rgb(91 58 142 / .3), transparent 70%), radial-gradient(70% 40% at 70% 100%, rgb(228 211 188 / .08), transparent 70%), #0b0a0d; }
-  .cierre__ceu i { position: absolute; border-radius: 50%; background: var(--color-cream); opacity: .15; animation: brilha 5s ease-in-out infinite; }
-  @keyframes brilha { 50% { opacity: .7; } }
-  /* short phones: the call fits, the bottles would sit under the next sheet */
-  @media (max-width: 767px) and (max-height: 700px) { .cierre__palco { display: none; } }
-  .cierre__pedestal { position: absolute; left: -10%; right: -10%; bottom: -40px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, #2a1d33, #120c18 70%, transparent); box-shadow: 0 -2px 0 rgb(228 211 188 / .15); }
+  .cierre { background: #080809; }
+  .cierre__palco { isolation: isolate; display: flex; align-items: center; }
+  .cierre__palco::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 8 9 / .82) 0%, rgb(8 8 9 / .45) 42%, transparent 70%); }
+  .cierre__foto { position: absolute; inset: 0; z-index: -2; background: radial-gradient(46% 62% at 76% 34%, rgb(91 58 142 / .34), transparent 72%), radial-gradient(34% 40% at 76% 78%, rgb(228 196 150 / .13), transparent 72%), #0b0a0d; }
+  .cierre__foto i { position: absolute; border-radius: 50%; background: #e4c496; opacity: .18; animation: brilha 5s ease-in-out infinite; }
+  @keyframes brilha { 50% { opacity: .75; } }
+  /* same spots as the reference: big one at 68 % of the width, the smaller at 84 %, both standing near the bottom */
+  .cierre__frasco { position: absolute; translate: -50% 0; display: flex; justify-content: center; }
+  .cierre__frasco :global(img) { height: 100%; width: auto; max-width: none; filter: drop-shadow(0 26px 26px rgb(0 0 0 / .55)); }
+  .cierre__frasco--0 { left: 68.2%; bottom: 5.6%; height: min(61.6%, 38.5vw); z-index: 2; }
+  .cierre__frasco--1 { left: 84.6%; bottom: 6.8%; height: min(49.8%, 31.1vw); z-index: 1; }
+  .cierre__pedestal { position: absolute; left: 46%; right: -8%; top: 89.5%; height: 36%; border-radius: 50%; background: radial-gradient(52% 46% at 50% 6%, #5d4d66, #2d2336 48%, #130e18 100%); box-shadow: 0 -1px 0 rgb(241 232 216 / .28), 0 -30px 80px -20px rgb(91 58 142 / .35); }
+
+  .cierre__lista { display: flex; align-items: center; width: min(460px, 100%); height: 56px; padding: 4px 4px 4px 20px; border-radius: 999px; background: rgb(20 17 23 / .55); box-shadow: inset 0 0 0 1px rgb(241 232 216 / .18); transition: box-shadow .3s, background .3s; }
+  .cierre__lista:focus-within { background: rgb(20 17 23 / .7); box-shadow: inset 0 0 0 1.5px rgb(241 232 216 / .6); }
+  .cierre__lista input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: inherit; font-size: 14.5px; }
+  .cierre__lista input::placeholder { color: rgb(241 232 216 / .6); }
+  .cierre__lista button { display: inline-flex; flex: none; align-items: center; gap: 10px; height: 48px; padding: 0 5px 0 18px; border-radius: 999px; background: var(--color-cream); color: var(--color-plum); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: translate .45s var(--c), scale .45s var(--c), box-shadow .45s var(--c); --c: cubic-bezier(.22, 1, .36, 1); }
+  .cierre__lista button:hover { translate: 0 -1px; box-shadow: 0 16px 36px -14px rgb(0 0 0 / .6); }
+  .cierre__lista button:active { translate: 0; scale: .97; transition-duration: .12s; }
+  .cierre__seta { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #0b0a0d; color: var(--color-cream); transition: scale .45s var(--c); }
+  .cierre__seta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: rotate .45s var(--c); }
+  .cierre__lista button:hover .cierre__seta { scale: 1.08; }
+  .cierre__lista button:hover svg { rotate: 45deg; }
+
+  @media (max-width: 767px) {
+    .cierre__palco { align-items: flex-start; padding-top: max(104px, 15svh); }
+    .cierre__palco::before { background: linear-gradient(rgb(8 8 9 / .2), rgb(8 8 9 / .1) 55%, transparent); }
+    .cierre__lista { height: 52px; padding-left: 16px; }
+    .cierre__lista input { font-size: 16px; } /* smaller makes iPhones zoom in */
+    .cierre__lista button { height: 44px; padding-left: 14px; gap: 8px; font-size: 13px; }
+    .cierre__seta { width: 34px; height: 34px; }
+    /* under the text instead of beside it */
+    .cierre__frasco--0 { left: 60%; height: 40%; }
+    .cierre__frasco--1 { left: 87%; height: 32%; }
+    .cierre__pedestal { left: 20%; right: -30%; top: 92%; }
+  }
+  /* short phones: the call fits, the bottles would sit under it */
+  @media (max-width: 767px) and (max-height: 700px) { .cierre__frasco, .cierre__pedestal { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .cierre__foto i { animation: none; } }
 </style>
 
 <script>
-  import { gsap, onScene, reduced } from '../../lib/motion';
+  import { onScene } from '../../lib/motion';
 
   onScene('cierre', () => {
-    const root = document.querySelector<HTMLElement>('[data-cierre]');
-    if (!root || reduced()) return;
-    const bottles = root.querySelectorAll('[data-cierre-frascos] img');
-    gsap.from(bottles, { y: 80, autoAlpha: 0, duration: 1.4, ease: 'ejh-out', stagger: 0.12, scrollTrigger: { trigger: root, start: 'top 60%', once: true } });
+    const form = document.querySelector<HTMLFormElement>('[data-cierre-form]');
+    if (!form) return;
+    const send = (e: SubmitEvent) => {
+      e.preventDefault();
+      const liked = (form.elements.namedItem('text') as HTMLInputElement).value.trim();
+      const text = `${form.dataset.msg}${liked ? ` Me gusta: ${liked}.` : ''}`;
+      window.open(`${form.action}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    };
+    form.addEventListener('submit', send);
+    return () => form.removeEventListener('submit', send);
   });
 </script>

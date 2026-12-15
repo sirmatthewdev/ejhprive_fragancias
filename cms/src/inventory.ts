@@ -1,4 +1,5 @@
 import { APIError, type PayloadRequest } from 'payload'
+import { lockProducts } from './locks'
 
 export type FormatId = '3' | '5' | '100'
 export const BOTTLE_ML = 100
@@ -26,6 +27,9 @@ export async function moveStock(req: PayloadRequest, lines: Line[], dir: -1 | 1,
   const { payload } = req
   const byProduct = new Map<string, Line[]>()
   for (const l of lines) byProduct.set(String(idOf(l.product)), [...(byProduct.get(String(idOf(l.product))) ?? []), l])
+
+  // from here on nobody else can sell these products until this order is saved: the stock read below is the real one
+  await lockProducts(req, [...byProduct.keys()])
 
   for (const [pid, plines] of byProduct) {
     const product = await payload.findByID({ collection: 'products', id: pid, req, depth: 0 })

@@ -238,25 +238,25 @@ function initPage() {
         onSplit(self) {
           gsap.set(el, { visibility: 'visible' });
           return gsap.from(self.lines, {
-            yPercent: 115, rotate: 2, transformOrigin: '0% 100%', duration: 1.3, ease: EASE, stagger: 0.09,
+            yPercent: 112, duration: 1, ease: EASE, stagger: 0.08,
             delay: onLoad ? 0.15 : 0,
-            scrollTrigger: onLoad ? undefined : { trigger: el, start: 'top 88%', once: true },
+            scrollTrigger: onLoad ? undefined : { trigger: el, start: 'top 85%', once: true },
           });
         },
       });
     }));
 
     gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((group) => safely('reveal', () => {
-      gsap.fromTo(group.children, { opacity: 0, y: 36 }, {
-        opacity: 1, y: 0, duration: 1.1, ease: EASE, stagger: 0.08,
-        scrollTrigger: { trigger: group, start: 'top 86%', once: true },
+      gsap.fromTo(group.children, { opacity: 0, y: 24, filter: 'blur(6px)' }, {
+        opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, ease: EASE, stagger: 0.08, clearProps: 'filter',
+        scrollTrigger: { trigger: group, start: 'top 88%', once: true },
       });
     }));
 
     gsap.utils.toArray<HTMLElement>('[data-reveal-self]').forEach((el) => safely('reveal-self', () => {
-      gsap.fromTo(el, { opacity: 0, y: 28 }, {
-        opacity: 1, y: 0, duration: 1.1, ease: EASE, delay: Number(el.dataset.revealSelf || 0),
-        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+      gsap.fromTo(el, { opacity: 0, y: 24, filter: 'blur(6px)' }, {
+        opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, ease: EASE, delay: Number(el.dataset.revealSelf || 0), clearProps: 'filter',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
       });
     }));
 

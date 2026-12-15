@@ -23,7 +23,7 @@ const cols: Shot[][] = [[], [], []];
 shots.forEach((s, i) => cols[i % 3].push(s));
 const houses = housesOf(products, brands);
 ---
-<section class="escena cubre galeria text-cream" style="--largo:170svh" aria-labelledby="h-galeria" data-galeria>
+<section class="escena cubre galeria text-cream" style="--largo:var(--g-largo)" aria-labelledby="h-galeria" data-galeria>
   <div class="escena__palco galeria__palco">
     <div class="galeria__colunas" aria-hidden="true">
       {cols.map((col) => (
@@ -50,6 +50,8 @@ const houses = housesOf(products, brands);
 </section>
 
 <style>
+  .galeria { --g-largo: 230svh; }
+  @media (max-width: 767px) { .galeria { --g-largo: 140svh; } }
   .galeria { background: radial-gradient(60% 50% at 80% 30%, rgb(228 211 188 / .06), transparent 70%), #0b0a0d; }
   .galeria__palco {
     display: grid; align-items: center; gap: clamp(24px, 4vw, 64px);

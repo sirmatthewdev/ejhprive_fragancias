@@ -15,7 +15,7 @@ const GLOW: Record<string, string> = {
   tiktok: 'radial-gradient(90% 80% at 0% 100%, rgb(37 244 238 / .13), transparent 60%), radial-gradient(90% 90% at 100% 0%, rgb(254 44 85 / .18), transparent 60%)',
 };
 ---
-<section class="escena sello text-cream" style="--largo:170svh" aria-labelledby="h-sello" data-sello>
+<section class="escena sello text-cream" style="--largo:var(--s-largo)" aria-labelledby="h-sello" data-sello>
   <div class="escena__palco flex items-center">
     <div class="sello__luz pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="wrap grid w-full items-center gap-10 md:grid-cols-[1.1fr_1fr]">
@@ -78,6 +78,8 @@ const GLOW: Record<string, string> = {
 </section>
 
 <style>
+  .sello { --s-largo: 170svh; }
+  @media (max-width: 767px) { .sello { --s-largo: 130svh; } }
   .sello { background: #0a090c; }
   .sello__luz {
     background:

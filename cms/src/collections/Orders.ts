@@ -3,6 +3,7 @@ import { isAdmin, isTeam, isTeamOrIntegration, isTeamOrStore, teamField } from '
 import { isCommitted, moveStock, type FormatId } from '../inventory'
 import { priceFor } from '../pricing'
 import { limitWebOrder } from '../limits'
+import { lockNumbering, lockOrder } from '../locks'
 
 export const STATUS = [
   { label: 'Pendiente (por confirmar)', value: 'pendiente' },
@@ -25,6 +26,7 @@ const beforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc, ope
   const now = new Date().toISOString()
 
   if (operation === 'create') {
+    await lockNumbering(req, 'orders')
     // the web can only open a pending order with customer data and items
     if (fromStore) {
       await limitWebOrder(req, data.customer?.phone)
@@ -36,7 +38,7 @@ const beforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc, ope
     data.source = fromStore ? 'web' : 'panel'
     data.status = 'pendiente'
     data.stockApplied = false
-    const last = await req.payload.find({ collection: 'orders', sort: '-createdAt', limit: 1, depth: 0, req, overrideAccess: true })
+    const last = await req.payload.find({ collection: 'orders', sort: '-id' /* not the date: it is set before waiting for the turn */, limit: 1, depth: 0, req, overrideAccess: true })
     const n = Number(String(last.docs[0]?.number ?? 'EJH-0000').replace(/\D/g, '')) + 1
     data.number = `EJH-${String(n).padStart(4, '0')}`
     data.history = [{ status: 'pendiente', at: now, by: who, note: fromStore ? 'Pedido registrado desde la web; se finaliza por WhatsApp.' : 'Pedido cargado desde el panel.' }]
@@ -61,6 +63,11 @@ const beforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc, ope
   if (operation === 'update' && originalDoc) {
     const prev = originalDoc.status as string
     const next = (data.status ?? prev) as string
+    // confirmed twice at once (double click, two people): the second one must see what the first one did
+    await lockOrder(req, originalDoc.id)
+    const current = await req.payload.findByID({ collection: 'orders', id: originalDoc.id, depth: 0, req, overrideAccess: true })
+    if (current.status !== prev || !!current.stockApplied !== !!originalDoc.stockApplied)
+      throw new APIError('Este pedido acaba de cambiar. Recarga la página y vuelve a intentarlo.', 409, null, true)
     if (originalDoc.stockApplied && !sameItems(originalDoc.items, items))
       throw new APIError('Este pedido ya descontó stock. Vuelve el estado a «Pendiente» para editar los productos.', 400, null, true)
 

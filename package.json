@@ -29,7 +29,9 @@
     "three": "^0.187.0"
   },
   "overrides": {
-    "path-to-regexp": "6.3.0"
+    "path-to-regexp": "6.3.0",
+    "tar": "8.1.9",
+    "css-what": "8.1.0"
   },
   "devDependencies": {
     "@types/three": "^0.187.0"

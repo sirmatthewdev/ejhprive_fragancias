@@ -85,7 +85,7 @@ for (let i = 0; i < pts.length - 1; i++) {
 
 <style>
   /* the stage stays while the trail is climbed: 7 steps need room */
-  .trazo { --largo: 300svh; background: rgb(11 9 14); }
+  .trazo { --largo: 340svh; background: rgb(11 9 14); }
   .trazo__montanha { position: absolute; bottom: 0; right: -2vw; aspect-ratio: 3 / 2; width: min(72vw, 150svh - 105px); }
   .trazo__foto { width: 100%; height: 100%; object-fit: cover; opacity: .68; /* the trail stays a backdrop: line, flags and cards read first */
     -webkit-mask: linear-gradient(90deg, #0000 0%, #000 22%), linear-gradient(#0000 0%, #000 12% 78%, #0000 100%); -webkit-mask-composite: source-in;
@@ -129,7 +129,7 @@ for (let i = 0; i < pts.length - 1; i++) {
   .cartao__usou:hover { background: rgb(241 232 216 / .22); }
 
   @media (max-width: 767px) {
-    .trazo { --largo: 240svh; }
+    .trazo { --largo: 260svh; }
     .trazo__lado { top: 92px; left: clamp(16px, 4vw, 40px); right: clamp(16px, 4vw, 40px); translate: none; width: auto; gap: 12px; }
     .trazo__cartoes { min-height: 215px; }
     .cartao__frase { font-size: 14.5px; }
@@ -214,7 +214,7 @@ for (let i = 0; i < pts.length - 1; i++) {
     // the climb ends on the summit just before the next sheet starts to rise over the stage (--cubre)
     const cubre = () => root.offsetHeight - parseFloat(getComputedStyle(root).getPropertyValue('--largo')) / 100 * innerHeight;
     const st = ScrollTrigger.create({ trigger: root, start: 'top top', end: () => `bottom-=${Math.round(cubre())} bottom`, invalidateOnRefresh: true,
-      onUpdate: (t) => gsap.to(k, { p: Math.min(1, t.progress / 0.92), duration: 0.35, ease: 'ejh-out', overwrite: true, onUpdate: () => draw(k.p) }) });
+      onUpdate: (t) => gsap.to(k, { p: Math.min(1, t.progress / 0.85), duration: 0.5, ease: 'ejh-out', overwrite: true, onUpdate: () => draw(k.p) }) });
     return () => { st.kill(); gsap.killTweensOf(k); escala.disconnect(); };
   });
 </script>
