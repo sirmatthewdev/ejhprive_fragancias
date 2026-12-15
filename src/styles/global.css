@@ -28,6 +28,9 @@
 
 @layer base {
   html {
+    /* 16 px up to 1920 wide; from there it grows with the screen (both ways, so ultrawide monitors don't overshoot) */
+    font-size: max(100%, min(0.8333vw, 1.65svh));
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
     background: var(--color-onyx);
     color: var(--color-cream);
     -webkit-font-smoothing: antialiased;
@@ -170,7 +173,9 @@ html.js-motion [data-split] { visibility: hidden; }
    .cubre         section that rises over the previous one: rounded top + soft shadow */
 :root { --cubre: 60svh; }
 .escena { position: relative; height: calc(var(--largo, 100svh) + var(--cubre)); }
-.escena__palco { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+/* screens lower than the content needs (a phone on its side): the stage keeps --palco-min and stops at its bottom edge,
+   so everything in it scrolls by before it stays put */
+.escena__palco { --alto: max(100svh, var(--palco-min, 0px)); position: sticky; top: calc(100svh - var(--alto)); height: var(--alto); overflow: hidden; }
 .cubre {
   position: relative; z-index: 2;
   border-radius: 28px 28px 0 0; overflow: clip;
@@ -182,7 +187,7 @@ html.js-motion [data-split] { visibility: hidden; }
 main:has(> .escena:nth-last-child(1 of :not(script))) + footer.pie { margin-top: calc(-1 * var(--cubre)); }
 @media (prefers-reduced-motion: reduce) {
   .escena { height: auto; }
-  .escena__palco { position: relative; height: auto; min-height: 100svh; }
+  .escena__palco { position: relative; top: 0; height: auto; min-height: 100svh; }
   .cubre, .escena + script + .cubre, .escena + script + script + .cubre, main:has(> .escena:nth-last-child(1 of :not(script))) + footer.pie { margin-top: 0; }
 }
 
@@ -205,3 +210,9 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
 
 /* where the floating header ends (10px margin + 74px bar) plus a little air: sticky filter bars stop here, never under it */
 :root { --bajo-topo: 92px; }
+
+/* iPhones zoom the page in (and leave it zoomed) when a field under 16 px gets the focus */
+@media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1rem) !important; } }
+
+/* small size labels, full-size touch: the area that answers the finger is larger than what is drawn */
+@media (pointer: coarse) { .toque { position: relative; } .toque::after { content: ''; position: absolute; inset: -8px -3px; } }

@@ -335,7 +335,7 @@ const DATA = items.map((it) => ({
   .hero__nome :global(.l) { display: inline-block; transform-origin: 50% 100%; }
   .hero__tamanhos { display: flex; align-items: center; gap: 4px; margin-top: calc(var(--u) * 28); }
   .hero__rotulo { min-width: 66px; margin-right: 6px; font-size: 12.5px; opacity: .72; }
-  .tam { position: relative; min-width: 38px; height: 38px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: scale .25s var(--c-out), opacity .3s; }
+  .tam { position: relative; min-width: 36px; height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: scale .25s var(--c-out), opacity .3s; }
   .tam::before { content: ''; position: absolute; inset: 0; border: 1px solid; border-radius: 999px; opacity: 0; transform: scale(.7); transition: opacity .3s var(--c-out), transform .4s var(--c-out), background .3s; }
   @media (hover: hover) { .tam:hover::before { opacity: .35; transform: scale(1); } }
   .tam:active { scale: .9; }
@@ -435,10 +435,12 @@ const DATA = items.map((it) => ({
     .hero__detalhes { height: 36px; gap: 6px; padding: 0 12px; font-size: 12.5px; }
     .hero__explorar { padding-right: 4px; }
     .hero__explorar-seta { width: 26px; height: 26px; }
-    .hero__tamanhos { position: absolute; left: var(--margem); right: var(--margem); bottom: calc(78px + env(safe-area-inset-bottom, 0px)); justify-content: space-between; margin: 0; }
+    .hero__tamanhos { position: absolute; left: var(--margem); right: var(--margem); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); justify-content: space-between; margin: 0; }
     .hero__rotulo { min-width: 0; margin-right: auto; font-size: 13px; }
-    .tam { min-width: 44px; height: 44px; padding: 0 14px; font-size: 14px; }
-    .hero__add { position: absolute; left: var(--margem); right: var(--margem); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); margin: 0; }
+    .tam { height: 30px; font-size: 12px; }
+    .tam::after { content: ''; position: absolute; inset: -7px -2px; } /* drawn small, easy to touch */
+    /* leaves the corner to the floating WhatsApp button, which covered the price */
+    .hero__add { position: absolute; left: var(--margem); right: 86px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); margin: 0; }
     .hero__add .botao__preco { margin-left: auto; }
     .hero__nota, .hero__linha { display: none; }
     .hero__firma { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -455,6 +457,11 @@ const DATA = items.map((it) => ({
     .ficha.is-ativa { background: none; box-shadow: inset 0 0 0 1.5px; }
     .ficha__img { width: 40px; height: 40px; }
     .ficha__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (max-width: 359px) {
+    .hero__detalhes { height: 32px; padding: 0 9px; font-size: 11.5px; }
+    .hero__explorar-seta { display: none; }
+    .hero__explorar { padding-right: 9px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__aura, .hero__modelo, .suelta { animation: none !important; }

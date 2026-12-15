@@ -85,7 +85,7 @@ for (let i = 0; i < pts.length - 1; i++) {
 
 <style>
   /* the stage stays while the trail is climbed: 7 steps need room */
-  .trazo { --largo: 340svh; background: rgb(11 9 14); }
+  .trazo { --largo: 340svh; --palco-min: 520px; background: rgb(11 9 14); }
   .trazo__montanha { position: absolute; bottom: 0; right: -2vw; aspect-ratio: 3 / 2; width: min(72vw, 150svh - 105px); }
   .trazo__foto { width: 100%; height: 100%; object-fit: cover; opacity: .68; /* the trail stays a backdrop: line, flags and cards read first */
     -webkit-mask: linear-gradient(90deg, #0000 0%, #000 22%), linear-gradient(#0000 0%, #000 12% 78%, #0000 100%); -webkit-mask-composite: source-in;
@@ -108,6 +108,7 @@ for (let i = 0; i < pts.length - 1; i++) {
     opacity: 0; scale: .6; translate: -50% calc(-100% - 8px); transform-origin: 50% 100%; transition: opacity .3s, scale .45s cubic-bezier(.34, 1.56, .64, 1) .12s; }
   .trazo__etiquetas :global(.etq.is-on) { opacity: 1; scale: 1; }
   .trazo__etiquetas :global(.etq--cume) { background: var(--color-lilac); translate: 12px calc(-100% - 8px); }
+  @media (max-width: 1023px) { .trazo__etiquetas :global(.etq--cume) { translate: calc(-100% - 12px) calc(-100% - 8px); } }
 
   .trazo__lado { position: absolute; top: 50%; translate: 0 -50%; left: max(clamp(16px, 4vw, 40px), calc((100vw - var(--container-site)) / 2 + clamp(16px, 4vw, 40px)));
     display: flex; flex-direction: column; gap: 16px; width: min(400px, 34vw); z-index: 1; }
@@ -129,7 +130,7 @@ for (let i = 0; i < pts.length - 1; i++) {
   .cartao__usou:hover { background: rgb(241 232 216 / .22); }
 
   @media (max-width: 767px) {
-    .trazo { --largo: 260svh; }
+    .trazo { --largo: 260svh; --palco-min: 560px; }
     .trazo__lado { top: 92px; left: clamp(16px, 4vw, 40px); right: clamp(16px, 4vw, 40px); translate: none; width: auto; gap: 12px; }
     .trazo__cartoes { min-height: 215px; }
     .cartao__frase { font-size: 14.5px; }

@@ -30,13 +30,19 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   <!-- announcement collapses once the page scrolls -->
   <div class="grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 group-data-[scrolled]/h:grid-rows-[0fr]">
     <div class="overflow-hidden">
-      <p class="flex h-9 items-center justify-center gap-5 border-b border-cream/[0.07] bg-ink/90 text-[12.5px] font-medium text-sand">
-        <span>{decantText || 'Frascos de 100 ml'}</span>
-        <span class="hidden text-[8px] text-lilac/80 sm:inline" aria-hidden="true">✦</span>
-        <span class="hidden sm:inline">Fragancias 100% originales</span>
-        <span class="hidden text-[8px] text-lilac/80 md:inline" aria-hidden="true">✦</span>
-        <span class="hidden md:inline">Envíos a todo el Perú</span>
-      </p>
+      <!-- one line with the three messages; on phones they don't fit, so the line runs slowly (the copy closes the loop) -->
+      <div class="anuncio flex h-9 items-center overflow-hidden border-b border-cream/[0.07] bg-ink/90 text-[12.5px] font-medium text-sand max-sm:h-8 max-sm:text-[12px] sm:justify-center" data-anuncio>
+        {[false, true].map((copia) => (
+          <p class:list={['anuncio__linea flex shrink-0 items-center gap-5 whitespace-nowrap max-sm:pr-5', copia && 'anuncio__copia sm:hidden']} aria-hidden={copia ? 'true' : undefined}>
+            {[decantText || 'Frascos de 100 ml', 'Fragancias 100% originales', 'Envíos a todo el Perú'].map((t, i) => (
+              <>
+                <span class:list={['text-[8px] text-lilac/80', i === 0 && 'sm:hidden']} aria-hidden="true">✦</span>
+                <span>{t}</span>
+              </>
+            ))}
+          </p>
+        ))}
+      </div>
     </div>
   </div>
 
@@ -133,6 +139,17 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 </dialog>
 
 <style>
+  @media (max-width: 639px) {
+    .anuncio__linea { animation: anuncio 22s linear infinite; }
+    .anuncio:active .anuncio__linea, :global([data-header][data-scrolled]) .anuncio__linea { animation-play-state: paused; }
+  }
+  @keyframes anuncio { to { transform: translateX(-100%); } }
+  /* no motion: still, wrapped in as many lines as needed */
+  @media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+    .anuncio { height: auto; padding: 6px 16px; justify-content: center; }
+    .anuncio__linea { animation: none; flex-shrink: 1; flex-wrap: wrap; justify-content: center; gap: 2px 10px; padding: 0; }
+    .anuncio__copia { display: none; }
+  }
   .topo-barra {
     border: 1px solid transparent; border-width: 0 0 1px;
     transition: margin .6s var(--ease-out-expo), border-radius .6s var(--ease-out-expo), background-color .45s, border-color .45s, box-shadow .45s;

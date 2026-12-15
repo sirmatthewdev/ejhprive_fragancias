@@ -120,9 +120,9 @@ export default function ProductBuy({ slug, name, brand, href, images, prices: in
                 aria-pressed={on}
                 disabled={out}
                 onClick={() => setFmt(f.id)}
-                className={`group relative flex flex-col items-start gap-1 overflow-hidden rounded-2xl border p-3.5 text-left transition-[background-color,color,border-color,transform] duration-500 ease-[cubic-bezier(.16,1,.3,1)] disabled:cursor-not-allowed disabled:opacity-40 enabled:hover:-translate-y-0.5 ${on ? 'border-cream bg-cream text-plum' : 'border-cream/14 bg-graphite text-cream enabled:hover:border-cream/40'}`}
+                className={`group relative flex flex-col items-start gap-1 overflow-hidden rounded-2xl border p-3 text-left sm:p-3.5 transition-[background-color,color,border-color,transform] duration-500 ease-[cubic-bezier(.16,1,.3,1)] disabled:cursor-not-allowed disabled:opacity-40 enabled:hover:-translate-y-0.5 ${on ? 'border-cream bg-cream text-plum' : 'border-cream/14 bg-graphite text-cream enabled:hover:border-cream/40'}`}
               >
-                <span className="font-serif text-[1.7rem] leading-none">{f.size}</span>
+                <span className="font-serif text-[1.2rem] leading-none sm:text-[1.35rem]">{f.size}</span>
                 <span className="text-xs opacity-80">{f.kind}</span>
                 <span className="text-[13px] font-semibold">{money(prices[f.id].price)}</span>
                 <span className="text-[11px] opacity-65">{out ? 'Sin stock' : f.detail}</span>
@@ -167,7 +167,7 @@ export default function ProductBuy({ slug, name, brand, href, images, prices: in
       </div>
       {notice && <p role="status" className="-mt-2 text-sm text-[#E5B97A]">{notice}</p>}
       <a href={wa} target="_blank" rel="noopener" className="btn btn-ghost h-[52px] border-lilac/50">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19zM9 8.5c.3 3 3.2 5.9 6.2 6.2" /></svg>
+        <svg width="1.125rem" height="1.125rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19zM9 8.5c.3 3 3.2 5.9 6.2 6.2" /></svg>
         {soldOut ? 'Avísame cuando vuelva' : 'Comprar por WhatsApp'}
       </a>
     </div>

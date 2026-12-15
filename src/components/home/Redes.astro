@@ -78,8 +78,9 @@ const GLOW: Record<string, string> = {
 </section>
 
 <style>
-  .sello { --s-largo: 170svh; }
+  .sello { --s-largo: 170svh; --palco-min: 560px; }
   @media (max-width: 767px) { .sello { --s-largo: 130svh; } }
+  @media (max-width: 767px) and (max-height: 500px) { .sello { --palco-min: 700px; } }
   .sello { background: #0a090c; }
   .sello__luz {
     background:

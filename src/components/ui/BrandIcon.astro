@@ -10,4 +10,4 @@ interface Props { name: keyof typeof ICONS; size?: number; color?: 'brand' | 'cu
 const { name, size = 18, color = 'current', class: cls } = Astro.props;
 const icon = ICONS[name];
 ---
-<svg class={cls} width={size} height={size} viewBox="0 0 24 24" fill={color === 'brand' ? `#${icon.hex}` : 'currentColor'} role="img" aria-label={icon.title}><path d={icon.path} /></svg>
+<svg class={cls} width={`${size / 16}rem`} height={`${size / 16}rem`} viewBox="0 0 24 24" fill={color === 'brand' ? `#${icon.hex}` : 'currentColor'} role="img" aria-label={icon.title}><path d={icon.path} /></svg>

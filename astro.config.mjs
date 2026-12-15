@@ -10,6 +10,20 @@ import vercel from '@astrojs/vercel';
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const site = process.env.SITE_URL || (vercelUrl ? `https://${vercelUrl}` : undefined);
 
+/**
+ * Sizes written in px come out in rem, so the whole layout follows the root size (global.css): the same as designed up
+ * to 1920 px and proportionally larger on bigger screens. Hairlines (2 px or less) and media queries stay in px.
+ */
+const pxARem = {
+  postcssPlugin: 'px-a-rem',
+  /** @param {any} d */
+  Declaration(d) {
+    if (!d.value.includes('px') || d.value.includes('url(') || ['property', 'font-face'].includes(d.parent?.name)) return;
+    const v = d.value.replace(/(?<![\w.-])(-?\d*\.?\d+)px\b/g, (/** @type {string} */ t, /** @type {string} */ n) => (Math.abs(+n) <= 2 ? t : `${+(+n / 16).toFixed(5)}rem`));
+    if (v !== d.value) d.value = v;
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   site,
@@ -37,7 +51,8 @@ export default defineConfig({
   ],
 
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    css: { postcss: { plugins: [pxARem] } },
   },
 
   // pages are prerendered by default; home, catalog, product pages and /api/* run as Vercel functions (live prices/stock)

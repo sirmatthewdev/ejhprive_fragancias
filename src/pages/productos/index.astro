@@ -55,20 +55,20 @@ const seg = 'h-8 whitespace-nowrap rounded-full px-4 sm:h-10 sm:px-5 text-[13px]
       <div class="flex w-full items-center gap-2 sm:order-last sm:w-auto sm:gap-3">
         <label class="shrink-0 text-[13px] text-mist">
           <span class="sr-only">Para quién</span>
-          <select data-gender class="h-9 rounded-full border border-cream/16 bg-graphite px-3 text-cream sm:h-10 sm:px-4">
-            <option value="">Para todos</option>
+          <select data-gender class="h-9 rounded-full border border-cream/16 bg-graphite px-2 text-cream sm:h-10 sm:px-4">
+            <option value="">Todos</option>
             {GENDERS.map((g) => <option value={g.id}>{g.label}</option>)}
           </select>
         </label>
         <form role="search" class="relative min-w-0 flex-1 sm:flex-none" action="/productos/">
           <label for="cat-q" class="sr-only">Buscar fragancia</label>
-          <input id="cat-q" name="q" type="search" data-search maxlength="60" autocomplete="off" placeholder="Vainilla, Lattafa…"
-            class="h-9 w-full rounded-full border border-cream/16 bg-graphite pl-10 pr-4 text-[13px] text-cream placeholder:text-mist focus:border-lilac focus:outline-none sm:h-10 sm:w-48" />
+          <input id="cat-q" name="q" type="search" data-search maxlength="60" autocomplete="off" placeholder="Buscar…"
+            class="h-9 w-full rounded-full border border-cream/16 bg-graphite pl-9 pr-2 text-[13px] sm:pl-10 sm:pr-4 text-cream placeholder:text-mist focus:border-lilac focus:outline-none sm:h-10 sm:w-48" />
           <Icon name="search" size={16} class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mist" />
         </form>
         <label class="shrink-0 text-[13px] text-mist">
           <span class="sr-only">Ordenar</span>
-          <select data-sort class="h-9 rounded-full border border-cream/16 bg-graphite px-3 text-cream sm:h-10 sm:px-4">
+          <select data-sort class="h-9 rounded-full border border-cream/16 bg-graphite px-2 text-cream sm:h-10 sm:px-4">
             <option value="featured">Destacados</option>
             <option value="name">Nombre A–Z</option>
             <option value="brand">Marca</option>

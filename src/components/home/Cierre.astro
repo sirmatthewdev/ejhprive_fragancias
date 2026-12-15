@@ -47,7 +47,7 @@ const dust = Array.from({ length: 44 }, (_, i) => ({ x: 46 + ((i * 37) % 54), y:
 </section>
 
 <style>
-  .cierre { background: #080809; }
+  .cierre { --palco-min: 480px; background: #080809; }
   .cierre__palco { isolation: isolate; display: flex; align-items: center; }
   .cierre__palco::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 8 9 / .82) 0%, rgb(8 8 9 / .45) 42%, transparent 70%); }
   .cierre__foto { position: absolute; inset: 0; z-index: -2; background: radial-gradient(46% 62% at 76% 34%, rgb(91 58 142 / .34), transparent 72%), radial-gradient(34% 40% at 76% 78%, rgb(228 196 150 / .13), transparent 72%), #0b0a0d; }

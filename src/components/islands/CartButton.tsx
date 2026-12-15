@@ -15,7 +15,7 @@ export default function CartButton() {
       aria-label={`Abrir bolsa, ${count} ${count === 1 ? 'producto' : 'productos'}`}
       className="relative flex size-11 items-center justify-center"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <svg width="1.25rem" height="1.25rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
         <path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2" />
       </svg>
       <span

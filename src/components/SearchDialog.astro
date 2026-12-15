@@ -75,7 +75,7 @@ const suggestions = ['Vainilla', 'Café', 'Fresca', 'Lattafa', 'Decants'];
             <span class="flex min-w-0 flex-col">
               <span class="text-[12.5px] font-medium text-lilac">${esc(i.brand)}</span>
               <span class="font-serif text-xl leading-tight">${esc(i.name)}${isDecant ? ' · decant' : ''}</span>
-              <span class="truncate text-xs text-mist">${esc(i.accord)}</span>
+              <span class="text-xs leading-snug text-mist">${esc(i.accord)}</span>
             </span>
           </a>
         </li>`).join('') + (q ? `<li><a href="/productos/?q=${encodeURIComponent(input.value.trim())}${isDecant ? '&formato=decant' : ''}" class="mt-1 block rounded-xl p-3 text-center text-sm text-lilac hover:bg-cream/5">Ver resultados en el catálogo</a></li>` : '');

@@ -100,13 +100,13 @@ export default function CartDrawer({ waBase }: Props) {
           <div className="flex items-center gap-2">
             {step === 'details' && (
               <button type="button" onClick={() => setStep('bag')} aria-label="Volver a la bolsa" className="-ml-2 flex size-9 items-center justify-center rounded-full hover:bg-cream/10">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                <svg width="1.125rem" height="1.125rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
               </button>
             )}
             <h2 id="cart-title" className="font-serif text-3xl">{title} {step === 'bag' && <span className="font-sans text-sm text-mist">({count})</span>}</h2>
           </div>
           <button type="button" onClick={() => $cartOpen.set(false)} aria-label="Cerrar bolsa" className="flex size-11 items-center justify-center rounded-full transition-colors hover:bg-cream/10">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <svg width="1.25rem" height="1.25rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
 
@@ -138,7 +138,7 @@ export default function CartDrawer({ waBase }: Props) {
                   </a>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-lilac">{l.brand}</span>
-                    <a href={l.href} onClick={() => $cartOpen.set(false)} className="truncate font-serif text-xl leading-tight">{l.name}</a>
+                    <a href={l.href} onClick={() => $cartOpen.set(false)} className="font-serif text-xl leading-tight">{l.name}</a>
                     <span className="text-xs text-mist">{fmtLabel(l.fmt)}{roomFor(l.slug, l.fmt, l.stock) === 0 && <span className="text-[#E5B97A]"> · Máximo disponible</span>}</span>
                     <div className="mt-auto flex items-center justify-between">
                       <div className="inline-flex h-9 items-center rounded-full border border-cream/20">
@@ -220,12 +220,12 @@ export default function CartDrawer({ waBase }: Props) {
         {step === 'done' && done && (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
             <span className="flex size-16 items-center justify-center rounded-full bg-lilac/15 text-lilac">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+              <svg width="1.75rem" height="1.75rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
             </span>
             {done.number && <p className="font-serif text-4xl" aria-live="polite">{done.number}</p>}
             <p className="max-w-[300px] text-sand">Último paso: envíanos el pedido por WhatsApp para confirmar precio, pago y envío.</p>
             <a href={wa(waBase, done.message)} target="_blank" rel="noopener" className="btn btn-cream btn-fill w-full">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19zM9 8.5c.3 3 3.2 5.9 6.2 6.2" /></svg>
+              <svg width="1.125rem" height="1.125rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19zM9 8.5c.3 3 3.2 5.9 6.2 6.2" /></svg>
               Enviar por WhatsApp
             </a>
             <button type="button" onClick={() => $cartOpen.set(false)} className="text-sm text-sand underline-offset-4 hover:underline">Seguir mirando</button>

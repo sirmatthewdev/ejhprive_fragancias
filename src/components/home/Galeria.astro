@@ -50,8 +50,9 @@ const houses = housesOf(products, brands);
 </section>
 
 <style>
-  .galeria { --g-largo: 230svh; }
-  @media (max-width: 767px) { .galeria { --g-largo: 140svh; } }
+  .galeria { --g-largo: 230svh; --palco-min: 660px; }
+  @media (max-width: 1199px) { .galeria { --palco-min: 740px; } }
+  @media (max-width: 767px) { .galeria { --g-largo: 140svh; --palco-min: 480px; } }
   .galeria { background: radial-gradient(60% 50% at 80% 30%, rgb(228 211 188 / .06), transparent 70%), #0b0a0d; }
   .galeria__palco {
     display: grid; align-items: center; gap: clamp(24px, 4vw, 64px);

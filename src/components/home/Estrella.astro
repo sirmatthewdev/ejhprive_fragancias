@@ -61,6 +61,8 @@ const pins = [
 </section>
 
 <style>
+  .estrella { --palco-min: 540px; }
+  @media (max-height: 500px) and (min-width: 768px) { .estrella .estrella__selo { top: auto; bottom: 28px; right: 96px; } } /* on its side: off the labels */
   .estrella__frase .w { color: rgb(26 19 32 / .28); transition: color .6s var(--ease-silk); }
   .estrella__frase .w.is-aceso { color: var(--color-plum); }
   .estrella__lugar { position: absolute; left: 50%; top: 52%; height: min(50svh, 520px); transform: translate(-50%, -50%); z-index: 1; }
