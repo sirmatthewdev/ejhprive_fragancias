@@ -66,6 +66,7 @@ const houseLine = houses.length > 1 ? `${houses.slice(0, -1).join(', ')} y ${hou
 </section>
 
 <style>
+  .fila { --palco-min: 580px; }
   .fila { background: radial-gradient(70% 60% at 30% 0%, rgb(91 58 142 / .22), transparent 70%), linear-gradient(180deg, #160d1d, #0b0a0d); }
   .fila__palco { display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 4vh, 48px); padding-top: 56px; }
   .fila__trilho { width: 100%; padding-inline: max(clamp(16px, 4vw, 40px), (100vw - 1280px) / 2 + 40px); overflow: hidden; cursor: grab; touch-action: pan-y; }
@@ -100,17 +101,30 @@ const houseLine = houses.length > 1 ? `${houses.slice(0, -1).join(', ')} y ${hou
 
   onScene('fila', () => {
     const root = document.querySelector<HTMLElement>('[data-fila]');
-    if (!root || reduced() || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)').matches) return;
+    if (!root || reduced()) return;
+    // the browser's zoom can cross this limit with the page open: the row switches between pinned and swipeable
+    const mq = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
+    let off: (() => void) | undefined;
+    const poner = () => { off?.(); off = mq.matches ? fijar(root) : undefined; ScrollTrigger.refresh(); };
+    off = mq.matches ? fijar(root) : undefined;
+    mq.addEventListener('change', poner);
+    return () => { mq.removeEventListener('change', poner); off?.(); };
+  });
+
+  function fijar(root: HTMLElement) {
     const rail = root.querySelector<HTMLElement>('[data-trilho]')!;
     const row = root.querySelector<HTMLElement>('[data-fileira]')!;
+    const stage = root.querySelector<HTMLElement>('.escena__palco')!;
+    const escucha = new AbortController(), en = { signal: escucha.signal };
+    rail.scrollLeft = 0;
     let max = 0, fromScroll = 0, drag = 0, shown = 0, vel = 0, down = false, startX = 0, startDrag = 0, lastX = 0, lastT = 0, moved = 0;
     const travel = () => Math.max(innerHeight * 0.6, max * 1.15);
     const measure = () => {
       max = Math.max(0, row.scrollWidth - rail.clientWidth + parseFloat(getComputedStyle(rail).paddingLeft) * 2);
-      root.style.height = `${Math.round(innerHeight + travel() + innerHeight * 0.6)}px`;
+      root.style.height = `${Math.round(stage.offsetHeight + travel() + innerHeight * 0.6)}px`;
     };
     measure();
-    const st = ScrollTrigger.create({ trigger: root, start: 'top top', end: () => `+=${travel()}`, invalidateOnRefresh: true,
+    const st = ScrollTrigger.create({ trigger: root, start: () => `top+=${Math.max(0, stage.offsetHeight - innerHeight)} top` /* once the stage stops */, end: () => `+=${travel()}`, invalidateOnRefresh: true,
       onRefreshInit: measure, onUpdate: (s) => { fromScroll = -s.progress * max; } });
     const clamp = (v: number) => gsap.utils.clamp(-max, 0, v);
     const tick = () => {
@@ -153,15 +167,15 @@ const houseLine = houses.length > 1 ? `${houses.slice(0, -1).join(', ')} y ${hou
       const r = item.getBoundingClientRect(), box = rail.getBoundingClientRect();
       if (r.left < box.left) drag += box.left - r.left + 20; else if (r.right > box.right) drag -= r.right - box.right + 20;
     };
-    rail.addEventListener('pointerdown', onDown); rail.addEventListener('pointermove', onMove);
-    rail.addEventListener('pointerup', onUp); rail.addEventListener('pointercancel', onUp);
-    rail.addEventListener('click', onClick, true); rail.addEventListener('pointerenter', onEnter); rail.addEventListener('pointerleave', onLeave);
-    rail.addEventListener('focusin', onFocus);
+    rail.addEventListener('pointerdown', onDown, en); rail.addEventListener('pointermove', onMove, en);
+    rail.addEventListener('pointerup', onUp, en); rail.addEventListener('pointercancel', onUp, en);
+    rail.addEventListener('click', onClick, { ...en, capture: true }); rail.addEventListener('pointerenter', onEnter, en); rail.addEventListener('pointerleave', onLeave, en);
+    rail.addEventListener('focusin', onFocus, en);
     const hideOnScroll = () => { if (!rail.matches(':hover')) cur.classList.remove('is-on'); };
     addEventListener('scroll', hideOnScroll, { passive: true });
     return () => {
-      st.kill(); gsap.ticker.remove(tick); cur.remove(); root.style.height = ''; row.style.transform = '';
+      st.kill(); escucha.abort(); gsap.ticker.remove(tick); cur.remove(); root.style.height = ''; row.style.transform = '';
       removeEventListener('scroll', hideOnScroll);
     };
-  });
+  }
 </script>

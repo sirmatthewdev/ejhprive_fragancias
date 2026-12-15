@@ -133,7 +133,7 @@ const DATA = items.map((it) => ({
 ---
 {first && (
 <section class="escena hero" id="hero" aria-labelledby="hero-title" data-vitrina data-mundo={first.p.slug} data-ref={REF ? Object.keys(REF_SET).join(',') : undefined}
-  style={`--largo:100svh;--hero-fundo:${first.m.fundo};--luz:${first.m.luz};--aura-1:${first.m.aura[0]};--aura-2:${first.m.aura[1]};--nevoa:${first.m.nevoa};--nevoa-frente:${first.m.frente}`}>
+  style={`--largo:var(--h-largo,100svh);--hero-fundo:${first.m.fundo};--luz:${first.m.luz};--aura-1:${first.m.aura[0]};--aura-2:${first.m.aura[1]};--nevoa:${first.m.nevoa};--nevoa-frente:${first.m.frente}`}>
   <div class="escena__palco hero__fixo" data-hero-fixo>
     <div class="hero__palco">
       <div class="hero__fundo"></div>
@@ -238,7 +238,9 @@ const DATA = items.map((it) => ({
   @property --ax { syntax: '<percentage>'; inherits: false; initial-value: 72%; }
   @property --ay { syntax: '<percentage>'; inherits: false; initial-value: 26%; }
 
+  @media (max-height: 520px) { .hero { --h-largo: 150svh; } } /* low windows: time to reach the buy button before the next sheet rises */
   .hero {
+    --palco-min: 620px;
     --u: min(100vw / 1440, 100svh / 900);
     --margem: clamp(16px, 2.8vw, 40px);
     --c-out: cubic-bezier(.22, 1, .36, 1);
@@ -253,7 +255,6 @@ const DATA = items.map((it) => ({
     /* the world's colours switch at once, under the circle: transitioning these inherited properties recomputed
        the whole hero's style on every frame of each slide change */
   }
-  .hero__fixo { min-height: 620px; }
   .hero__palco { position: absolute; inset: 0; }
   .hero__fundo { position: absolute; inset: 0; background: var(--hero-fundo); }
   /* the glows drift by moving the whole layer (composited): animating the gradient itself repainted the screen every frame */
@@ -420,7 +421,7 @@ const DATA = items.map((it) => ({
   .hero__pe { display: none; }
 
   @media (max-width: 899px) {
-    .hero__fixo { min-height: 520px; }
+    .hero { --palco-min: 520px; }
     .hero__modelos { top: 250px; bottom: auto; height: min(34svh, 100% - 430px); }
     .suelta--a { width: calc(58px * var(--k, 1)); top: 59%; left: 35%; }
     .suelta--b { width: calc(52px * var(--k, 1)); top: 42%; left: 62%; }
@@ -794,7 +795,10 @@ const DATA = items.map((it) => ({
   // (kept from the scroll event: reading scrollY inside a frame can force a layout)
   let bajado = 0;
   addEventListener('scroll', () => { bajado = scrollY; }, { passive: true });
-  const cubierto = () => bajado >= innerHeight;
+  let alto = 0;
+  const mideAlto = () => { alto = (document.querySelector<HTMLElement>('[data-hero-fixo]')?.parentElement?.offsetHeight ?? innerHeight * 1.6) - innerHeight * 0.6; };
+  mideAlto(); addEventListener('resize', mideAlto); document.addEventListener('astro:page-load', mideAlto);
+  const cubierto = () => bajado >= alto;
   // ---- gold dust: a far layer of fine grains and a near layer of big soft flakes; wind pushes both
   const NEVE = {
     fundo: { area: 7600, perto: 0.06, r: [0.6, 1.6], rPerto: [2.2, 3.4], v: [14, 42], vPerto: [40, 62], a: [0.45, 0.95], aPerto: [0.25, 0.5], dpr: 1 },

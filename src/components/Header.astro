@@ -60,7 +60,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
                 <a
                   href={n.href}
                   aria-current={isActive(n.href) ? 'page' : undefined}
-                  class="link-u mx-3 inline-flex items-center gap-1 py-2 text-[14px] text-sand transition-colors hover:text-cream aria-[current=page]:text-cream"
+                  class="link-u mx-1 inline-flex items-center gap-1 whitespace-nowrap py-2 text-[13px] xl:mx-3 xl:text-[14px] text-sand transition-colors hover:text-cream aria-[current=page]:text-cream"
                 >
                   {n.label}
                   {n.label === 'Productos' && <Icon name="chevron" size={12} stroke={2} class="transition-transform duration-500 group-hover/mega:rotate-180" />}

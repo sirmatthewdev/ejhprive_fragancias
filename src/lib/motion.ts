@@ -107,6 +107,32 @@ function initSamePage() {
   }, true);
 }
 
+/**
+ * Zooming the browser (or turning the phone) changes every height: the same scroll position would land on another
+ * section. The place is remembered as «this section, this far in» and restored once the scenes are measured again.
+ */
+function initKeepPlace() {
+  let place: { el: HTMLElement; f: number } | null = null, width = innerWidth, timer = 0, moving = false;
+  const note = () => {
+    if (moving || innerWidth !== width) return;
+    place = null;
+    for (const el of document.querySelectorAll<HTMLElement>('main > *')) {
+      const r = el.getBoundingClientRect();
+      if (r.height && r.top <= 1 && r.bottom > 1) place = { el, f: -r.top / r.height }; // the last one wins: it covers the previous
+    }
+  };
+  addEventListener('scroll', () => { clearTimeout(timer); timer = window.setTimeout(note, 120); }, { passive: true });
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; moving = true; } });
+  ScrollTrigger.addEventListener('refresh', () => {
+    if (!moving) return;
+    moving = false;
+    if (!place?.el.isConnected || scrollY < 2) return;
+    lenis?.resize();
+    const r = place.el.getBoundingClientRect();
+    scrollToY(scrollY + r.top + place.f * r.height, { immediate: true });
+  });
+}
+
 /** In-page anchors (#decants…) glide there instead of jumping. */
 function initAnchors() {
   document.addEventListener('click', (e) => {
@@ -297,6 +323,7 @@ export function bootMotion() {
   document.documentElement.dataset.motion = '1';
   initAnchors();
   initSamePage();
+  initKeepPlace();
   // each navigation gets an id; work started for a page that is already gone is discarded
   let navId = 0;
   document.addEventListener('astro:page-load', async () => {

@@ -172,8 +172,8 @@ html.js-motion [data-split] { visibility: hidden; }
    .escena__palco the 100svh stage that stays put
    .cubre         section that rises over the previous one: rounded top + soft shadow */
 :root { --cubre: 60svh; }
-.escena { position: relative; height: calc(var(--largo, 100svh) + var(--cubre)); }
-/* screens lower than the content needs (a phone on its side): the stage keeps --palco-min and stops at its bottom edge,
+.escena { position: relative; height: calc(var(--largo, 100svh) + max(0px, var(--palco-min, 0px) - 100svh) + var(--cubre)); }
+/* screens lower than the content needs (a phone on its side, the browser's zoom): the stage keeps --palco-min and stops at its bottom edge,
    so everything in it scrolls by before it stays put */
 .escena__palco { --alto: max(100svh, var(--palco-min, 0px)); position: sticky; top: calc(100svh - var(--alto)); height: var(--alto); overflow: hidden; }
 .cubre {

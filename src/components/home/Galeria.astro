@@ -50,12 +50,12 @@ const houses = housesOf(products, brands);
 </section>
 
 <style>
-  .galeria { --g-largo: 230svh; --palco-min: 660px; }
-  @media (max-width: 1199px) { .galeria { --palco-min: 740px; } }
+  .galeria { --g-largo: 230svh; --palco-min: 560px; }
   @media (max-width: 767px) { .galeria { --g-largo: 140svh; --palco-min: 480px; } }
   .galeria { background: radial-gradient(60% 50% at 80% 30%, rgb(228 211 188 / .06), transparent 70%), #0b0a0d; }
   .galeria__palco {
     display: grid; align-items: center; gap: clamp(24px, 4vw, 64px);
+    grid-template-rows: minmax(0, 1fr); /* the row is the stage, not the taller columns: the text stays centred on screen */
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     padding-inline: max(clamp(16px, 4vw, 40px), (100vw - 1280px) / 2);
   }
@@ -70,7 +70,7 @@ const houses = housesOf(products, brands);
   .galeria__frasco { width: auto; height: 72%; object-fit: contain; filter: drop-shadow(0 18px 22px rgb(0 0 0 / .55)); }
   .galeria__foto--alta { aspect-ratio: 3 / 4.6; }
   @media (max-width: 767px) {
-    .galeria__palco { grid-template-columns: 1fr; align-content: center; }
+    .galeria__palco { grid-template-columns: 1fr; }
     .galeria__colunas { position: absolute; inset: 0; opacity: .35; padding-inline: 8px; }
     /* the drifting tiles pass behind the text: a soft dark backing keeps it readable */
     .galeria__palco > .relative { padding: 22px 18px; border-radius: 20px; background: radial-gradient(120% 100% at 30% 40%, rgb(11 9 14 / .9), rgb(11 9 14 / .72)); }
