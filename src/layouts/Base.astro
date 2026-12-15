@@ -68,9 +68,19 @@ const graph = { '@context': 'https://schema.org', '@graph': [...siteGraph(Astro.
       (() => {
         const flag = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-motion'); };
         flag();
+        // Browser zoom on a computer: the window gets smaller while the type grows, and the full-screen scenes can't hold it.
+        // The root size gives back part of it (--z, global.css): everything still grows, but keeps its proportions.
+        // From 150 % on it returns to the full size, reached at 200 %, where the layout is the phone's.
+        const zoom = () => {
+          const raiz = document.documentElement, z = Math.min(outerWidth / innerWidth, outerHeight / innerHeight);
+          let f = 1;
+          if (innerWidth >= 768 && z > 1.06 && matchMedia('(hover: hover) and (pointer: fine)').matches) f = z <= 1.5 ? 1 / Math.sqrt(z) : Math.min(1, 0.8165 + (z - 1.5) * 0.367);
+          f === 1 ? raiz.style.removeProperty('--z') : raiz.style.setProperty('--z', f.toFixed(3));
+        };
+        zoom();
         // never leave content hidden if the motion bundle fails to boot
         setTimeout(() => { if (!document.documentElement.dataset.motion) document.documentElement.classList.remove('js-motion'); }, 3000);
-        if (!window.__ejhFlag) { window.__ejhFlag = 1; document.addEventListener('astro:after-swap', flag); }
+        if (!window.__ejhFlag) { window.__ejhFlag = 1; document.addEventListener('astro:after-swap', () => { flag(); zoom(); }); ['resize', 'load', 'pageshow'].forEach((e) => addEventListener(e, zoom)); /* the saved zoom can arrive after this script */ }
       })();
     </script>
     <script type="application/ld+json" set:html={safeJson(graph)} />

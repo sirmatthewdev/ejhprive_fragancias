@@ -88,10 +88,10 @@ const bagItem = { slug: p.slug, name: p.name, brand: p.brand, img: thumb, stock:
     <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgb(11_10_13/.7))]"></div>
     {decant && !soldOut && <span class="chip absolute right-3.5 top-3.5 border border-cream/25 bg-onyx/85 text-cream">Decant</span>}
     {tag && <span class:list={['chip absolute left-3.5 top-3.5 border', soldOut ? 'border-cream/30 bg-onyx/85 text-sand' : off ? 'border-transparent bg-lilac text-plum' : 'border-lilac/35 bg-onyx/85 text-[#E5D9F5]']}>{tag}</span>}
-    <div class="absolute inset-x-3.5 bottom-3.5 z-10 flex flex-wrap gap-1.5" role="group" aria-label={`Formato de ${p.name}`}>
+    <div class="absolute inset-x-2 bottom-2.5 z-10 flex flex-wrap gap-1 sm:inset-x-3.5 sm:bottom-3.5 sm:gap-1.5" role="group" aria-label={`Formato de ${p.name}`}>
       {formats.map((f) => (
         <button type="button" data-chip={f} aria-pressed={String(f === initial && live.available[f])} disabled={!live.available[f]}
-          class="chip toque h-[26px] cursor-pointer border border-cream/20 bg-onyx/80 px-2.5 text-[11.5px] font-medium text-cream transition-colors duration-300 hover:border-cream/60 aria-pressed:border-cream aria-pressed:bg-cream aria-pressed:text-plum disabled:cursor-not-allowed disabled:border-cream/10 disabled:text-cream/40 disabled:line-through">
+          class="chip toque h-[26px] cursor-pointer border border-cream/20 bg-onyx/80 px-2 text-[11.5px] sm:px-2.5 font-medium text-cream transition-colors duration-300 hover:border-cream/60 aria-pressed:border-cream aria-pressed:bg-cream aria-pressed:text-plum disabled:cursor-not-allowed disabled:border-cream/10 disabled:text-cream/40 disabled:line-through">
           {f} ml{!live.available[f] && <span class="sr-only"> (agotado)</span>}
         </button>
       ))}
@@ -105,7 +105,7 @@ const bagItem = { slug: p.slug, name: p.name, brand: p.brand, img: thumb, stock:
     <p class:list={['text-[12.5px]', light ? 'text-dust' : 'text-mist']}>{p.accord}</p>
     <div class:list={['mt-1.5 flex flex-wrap items-center justify-between gap-y-2 border-t pt-3', light ? 'border-plum/15' : 'border-cream/10']}>
       <p class="flex items-baseline gap-2 whitespace-nowrap text-sm">
-        <span class:list={[light ? 'text-dust' : 'text-mist']} data-card-from>{initial !== '100' ? 'Desde' : ''}</span>
+        <span class:list={['empty:hidden', light ? 'text-dust' : 'text-mist']} data-card-from>{initial !== '100' ? 'Desde' : ''}</span>
         <span class:list={['text-[14px]', off && (light ? 'text-violet' : 'text-lilac')]} data-card-price>{money(from.price)}</span>
         <s class="text-xs text-mist" data-card-regular>{off ? money(from.regular) : ''}</s>
       </p>

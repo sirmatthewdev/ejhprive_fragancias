@@ -85,7 +85,8 @@ const dust = Array.from({ length: 44 }, (_, i) => ({ x: 46 + ((i * 37) % 54), y:
     .cierre__pedestal { left: 20%; right: -30%; top: 92%; }
   }
   /* short phones: the call fits, the bottles would sit under it */
-  @media (max-width: 767px) and (max-height: 700px) { .cierre__frasco, .cierre__pedestal { display: none; } }
+  @media (max-width: 767px) and (max-height: 740px) { .cierre__frasco--0 { height: 36%; } .cierre__frasco--1 { height: 29%; } }
+  @media (max-width: 767px) and (max-height: 650px) { .cierre__frasco, .cierre__pedestal { display: none; } }
   @media (prefers-reduced-motion: reduce) { .cierre__foto i { animation: none; } }
 </style>
 

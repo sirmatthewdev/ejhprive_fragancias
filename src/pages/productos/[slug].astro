@@ -81,7 +81,7 @@ const productLd = productGraph(p, live, [ogImg.src, ...(photo2 ? [photo2] : [])]
     <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Productos', href: '/productos/' }, ...(brandHasPage ? [{ label: p.brand, href: brandUrl(p.brand) }] : []), { label: title }]} />
     <div class="mt-8 grid items-start gap-[clamp(28px,5vw,80px)] lg:grid-cols-[1.1fr_1fr]">
       <!-- gallery -->
-      <div class="flex flex-col gap-3 lg:sticky lg:top-28">
+      <div class="flex flex-col gap-3 max-lg:landscape:mx-auto max-lg:landscape:w-full max-lg:landscape:max-w-[62svh] lg:sticky lg:top-28">
         <div class="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-graphite ring-1 ring-cream/8" data-cursor="Zoom" data-zoom>
           {photo ? (
             <Image src={photo} alt={`Frasco de ${title} 100 ml`} width={900} height={1125} widths={[450, 600, 750, 900]} sizes="(min-width: 1024px) 52vw, 92vw" loading="eager" fetchpriority="high"

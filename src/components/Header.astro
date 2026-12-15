@@ -50,17 +50,17 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   <div class="topo-barra relative">
     <div class="wrap grid h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-4">
       <div class="flex items-center">
-        <button type="button" data-menu-open class="-ml-2.5 flex size-11 items-center justify-center lg:hidden" aria-label="Abrir menú" aria-controls="menu-m" aria-expanded="false">
+        <button type="button" data-menu-open class="-ml-2.5 flex size-11 items-center justify-center nav:hidden" aria-label="Abrir menú" aria-controls="menu-m" aria-expanded="false">
           <Icon name="menu" size={22} stroke={1.5} />
         </button>
-        <nav aria-label="Principal" class="hidden lg:block">
-          <ul class="flex items-center gap-1">
+        <nav aria-label="Principal" class="hidden nav:block">
+          <ul class="flex items-center gap-0.5 xl:gap-1">
             {NAV.slice(0, 5).map((n) => (
               <li class={n.label === 'Productos' ? 'group/mega' : undefined}>
                 <a
                   href={n.href}
                   aria-current={isActive(n.href) ? 'page' : undefined}
-                  class="link-u mx-1 inline-flex items-center gap-1 whitespace-nowrap py-2 text-[13px] xl:mx-3 xl:text-[14px] text-sand transition-colors hover:text-cream aria-[current=page]:text-cream"
+                  class="link-u mx-0.5 min-[1100px]:mx-1 inline-flex items-center gap-1 whitespace-nowrap py-2 text-[13px] xl:mx-3 xl:text-[14px] text-sand transition-colors hover:text-cream aria-[current=page]:text-cream"
                 >
                   {n.label}
                   {n.label === 'Productos' && <Icon name="chevron" size={12} stroke={2} class="transition-transform duration-500 group-hover/mega:rotate-180" />}

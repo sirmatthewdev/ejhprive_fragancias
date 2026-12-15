@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 
 @theme {
+  /* 900 px, the same limit as the hero: a laptop at 150 % keeps its columns; the full menu needs a little more */
+  --breakpoint-lg: 56.25rem;
+  --breakpoint-nav: 60rem;
   --color-ink: #070609;
   --color-onyx: #0b0a0d;
   --color-graphite: #131017;
@@ -29,7 +32,7 @@
 @layer base {
   html {
     /* 16 px up to 1920 wide; from there it grows with the screen (both ways, so ultrawide monitors don't overshoot) */
-    font-size: max(100%, min(0.8333vw, 1.65svh));
+    font-size: max(calc(100% * var(--z, 1)), min(0.8333vw, 1.65svh)); /* --z: browser zoom, Base.astro */
     -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
     background: var(--color-onyx);
     color: var(--color-cream);
