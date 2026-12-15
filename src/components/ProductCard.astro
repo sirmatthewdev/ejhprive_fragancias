@@ -2,7 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import Icon from './ui/Icon.astro';
 import { type Product, type FormatId, productUrl } from '../data/products';
-import { getFamilies, getSettings, photoOf, toneOf } from '../lib/catalog';
+import { getFamilies, getSettings, hasStock, photoOf, toneOf } from '../lib/catalog';
 import { discount, money } from '../lib/cart';
 import { liveOf, type Live } from '../lib/cms';
 import { publicStock } from '../lib/stock';
@@ -12,13 +12,15 @@ interface Props { p: Product; live?: Live; variant?: 'frasco' | 'decant'; /** da
   priority?: boolean; headingLevel?: 'h2' | 'h3' }
 const { p, live = liveOf(null, p.slug), variant = 'frasco', priority = false, headingLevel: H = 'h3', light = false } = Astro.props;
 const decant = variant === 'decant';
-const soldOut = decant ? !live.available['3'] && !live.available['5'] : !live.available['100'];
+const soldOut = !hasStock(live, decant ? 'decant' : undefined);
 const formats = (decant ? ['3', '5'] : ['3', '5', '100']) as FormatId[];
 // format selected when the card loads; picking 3 ml / 5 ml switches the photo to the decant view
-const initial: FormatId = decant ? (live.available['3'] || !live.available['5'] ? '3' : '5') : '100';
+// (a bottle that ran out opens on its decant)
+const poured: FormatId = live.available['3'] || !live.available['5'] ? '3' : '5';
+const initial: FormatId = decant || (!live.available['100'] && !soldOut) ? poured : '100';
 const from = live.prices[initial];
 const off = discount(from.regular, from.price);
-const tag = soldOut ? 'Agotado' : off ? `Oferta ${off}` : live.tag === undefined ? p.tag : live.tag;
+const tag = soldOut ? 'Sin stock' : off ? `Oferta ${off}` : live.tag === undefined ? p.tag : live.tag;
 const tone = toneOf(await getFamilies(), p.family);
 const { page } = await getSettings();
 const photo = photoOf(p, live, page);
@@ -101,15 +103,15 @@ const bagItem = { slug: p.slug, name: p.name, brand: p.brand, img: thumb, stock:
       <a href={hrefOf(initial)} data-card-link class="after:absolute after:inset-0 after:content-['']">{decant ? `Decant ${p.name}` : p.name}</a>
     </H>
     <p class:list={['text-[12.5px]', light ? 'text-dust' : 'text-mist']}>{p.accord}</p>
-    <div class:list={['mt-1.5 flex items-center justify-between border-t pt-3', light ? 'border-plum/15' : 'border-cream/10']}>
-      <p class="flex items-baseline gap-2 text-sm">
+    <div class:list={['mt-1.5 flex flex-wrap items-center justify-between gap-y-2 border-t pt-3', light ? 'border-plum/15' : 'border-cream/10']}>
+      <p class="flex items-baseline gap-2 whitespace-nowrap text-sm">
         <span class:list={[light ? 'text-dust' : 'text-mist']} data-card-from>{initial !== '100' ? 'Desde' : ''}</span>
         <span class:list={['text-[14px]', off && (light ? 'text-violet' : 'text-lilac')]} data-card-price>{money(from.price)}</span>
         <s class="text-xs text-mist" data-card-regular>{off ? money(from.regular) : ''}</s>
       </p>
       <button type="button" data-card-add disabled={!live.available[initial]} aria-label={`Agregar ${p.name} a la bolsa`}
         class:list={['relative z-10 flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-colors duration-300 disabled:cursor-not-allowed disabled:bg-transparent', light ? 'border-plum/25 text-plum hover:border-plum hover:bg-plum hover:text-cream disabled:border-plum/10 disabled:text-plum/40' : 'border-cream/25 text-cream hover:border-cream hover:bg-cream hover:text-plum disabled:border-cream/10 disabled:text-cream/40']}>
-        <Icon name="bag" size={14} /><span data-card-add-label>{live.available[initial] ? 'Agregar' : 'Agotado'}</span>
+        <Icon name="bag" size={14} /><span data-card-add-label>{live.available[initial] ? 'Agregar' : 'Sin stock'}</span>
       </button>
     </div>
   </div>
@@ -138,7 +140,7 @@ const bagItem = { slug: p.slug, name: p.name, brand: p.brand, img: thumb, stock:
   const label = (btn: HTMLButtonElement, text: string, ms = 0) => {
     const el = btn.querySelector('[data-card-add-label]')!;
     el.textContent = text;
-    if (ms) setTimeout(() => { el.textContent = btn.disabled ? 'Agotado' : 'Agregar'; }, ms);
+    if (ms) setTimeout(() => { el.textContent = btn.disabled ? 'Sin stock' : 'Agregar'; }, ms);
   };
 
   // one delegated listener for every card on every page
@@ -181,7 +183,7 @@ const bagItem = { slug: p.slug, name: p.name, brand: p.brand, img: thumb, stock:
       card.dataset.view = f === '100' ? 'frasco' : 'decant';
       card.dataset.fmt = f;
       const btn = card.querySelector<HTMLButtonElement>('[data-card-add]');
-      if (btn) { btn.disabled = !info?.ok; label(btn, info?.ok ? 'Agregar' : 'Agotado'); }
+      if (btn) { btn.disabled = !info?.ok; label(btn, info?.ok ? 'Agregar' : 'Sin stock'); }
       if (!info) return;
       card.querySelector<HTMLAnchorElement>('[data-card-link]')!.href = info.href;
       card.querySelector('[data-card-price]')!.textContent = info.price;

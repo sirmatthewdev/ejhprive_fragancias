@@ -31,12 +31,12 @@ export const Home: GlobalConfig = {
           fields: [
             t('kicker', 'Antetítulo', 'Perfumería árabe · 100% original'),
             row(t('title', 'Título', 'El arte de llevar'), t('titleAccent', 'Título (parte destacada)', 'una firma.')),
-            t('lead', 'Texto', 'Khamrah, 9 PM, Mandarin Sky y más, en frasco de 100 ml o en decants de 3 y 5 ml para descubrirlos en tu piel.', true),
+            t('lead', 'Texto', 'Vacío = nombra solo los perfumes que están en la portada.', true),
             t('primary', 'Botón «Explorar»', 'Explorar colección'),
             oculto(t('secondary', 'Botón secundario', 'Descubrir decants')),
             {
               name: 'scenes', label: 'Perfumes de la portada', type: 'relationship', relationTo: 'products', hasMany: true, maxRows: 5,
-              admin: { description: 'Hasta 5, en este orden. Si eliges menos, se completan con los de la casa: 9 PM, Khamrah, Mandarin Sky, Liquid Brun y Yara Pink. Los ocultos no aparecen. Un perfume creado solo en el panel sale con su «Foto principal».' },
+              admin: { description: 'Hasta 5, en este orden. Si eliges menos, se completan con los de la casa: 9 PM, Khamrah, Mandarin Sky, Liquid Brun y Yara Pink. Los ocultos o sin stock no aparecen. Un perfume creado solo en el panel sale con su «Foto principal».' },
             },
           ],
         },
@@ -60,7 +60,7 @@ export const Home: GlobalConfig = {
             row(t('kicker', 'Antetítulo', 'Una selección corta y deliberada'), t('title', 'Título', 'La colección'), t('button', 'Botón', 'Ver catálogo')),
             {
               name: 'products', label: 'Productos a mostrar', type: 'relationship', relationTo: 'products', hasMany: true,
-              admin: { description: 'En este orden. Vacío = todos los productos visibles, en el orden del catálogo.' },
+              admin: { description: 'En este orden. Vacío = todos los visibles con stock, en el orden del catálogo.' },
             },
           ],
         },

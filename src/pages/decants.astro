@@ -4,20 +4,18 @@ import ProductCard from '../components/ProductCard.astro';
 import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
 import Faq from '../components/ui/Faq.astro';
 import Icon from '../components/ui/Icon.astro';
-import { visibleProducts } from '../lib/catalog';
+import { inStock, visibleProducts } from '../lib/catalog';
 import { DECANTS_URL } from '../lib/categories';
 import { cachePage, getCatalog, liveOf } from '../lib/cms';
 import { getHome, homeIsLive } from '../lib/home';
 import { collectionPage } from '../lib/seo';
-import { SITE } from '../config/site';
+import { SITE, waLink } from '../config/site';
 
 export const prerender = false; // live prices and stock from the CMS
 
 const [catalog, H] = await Promise.all([getCatalog(), getHome()]);
 cachePage(Astro.response, catalog && homeIsLive());
-const ready = (slug: string) => { const a = liveOf(catalog, slug).available; return a['3'] || a['5']; };
-// the ones that can be ordered now go first; the rest keep the catalogue's order
-const products = visibleProducts(catalog).sort((a, b) => Number(ready(b.slug)) - Number(ready(a.slug)));
+const products = inStock(visibleProducts(catalog), catalog, 'decant'); // only the ones that can be poured today
 const faqs = H.faqs.filter((f) => /decant/i.test(f.q));
 const description = 'Decants de perfumes originales en Perú: muestras de 3 y 5 ml fraccionadas del frasco original, en atomizador de vidrio sellado. Pruébalas antes de comprar.';
 ---
@@ -32,7 +30,14 @@ const description = 'Decants de perfumes originales en Perú: muestras de 3 y 5 
   </section>
 
   <section aria-label="Decants" class="wrap pb-24 pt-4">
-    <p class="mb-6 text-[13px] text-mist">{products.length} {products.length === 1 ? 'fragancia' : 'fragancias'} en decant</p>
+    {products.length === 0 && (
+      <div class="flex flex-col items-start gap-4 py-10">
+        <p class="font-serif text-3xl">Estamos preparando nuevos decants</p>
+        <p class="text-sm text-mist">Escríbenos y te avisamos cuando haya de la fragancia que buscas.</p>
+        <a href={waLink('Hola EJH PRIVÉ, ¿me avisan cuando tengan decants?')} target="_blank" rel="noopener" class="btn btn-ghost h-11 px-5">Avísame por WhatsApp</a>
+      </div>
+    )}
+    <p class="mb-6 text-[13px] text-mist" hidden={products.length === 0}>{products.length} {products.length === 1 ? 'fragancia' : 'fragancias'} en decant</p>
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-6 gap-y-12" data-list="Decants">
       {products.map((p, i) => <li><ProductCard p={p} live={liveOf(catalog, p.slug)} variant="decant" priority={i === 0} headingLevel="h2" /></li>)}
     </ul>

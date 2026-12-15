@@ -9,6 +9,7 @@ import Icon from '../ui/Icon.astro';
 import type { Product } from '../../data/products';
 import type { HomeContent } from '../../lib/home';
 import { brandUrl } from '../../lib/categories';
+import { housesOf } from '../../lib/catalog';
 import { cutoutOf, toneFor } from '../../lib/cutouts';
 
 interface Props { products: Product[]; content: HomeContent['brands']; brands: HomeContent['brandList'] }
@@ -20,7 +21,7 @@ const shots: Shot[] = [...bottles, ...bottles].slice(0, Math.max(15, bottles.len
 // deal into three columns
 const cols: Shot[][] = [[], [], []];
 shots.forEach((s, i) => cols[i % 3].push(s));
-const houses = brands.map((b) => b.name);
+const houses = housesOf(products, brands);
 ---
 <section class="escena cubre galeria text-cream" style="--largo:170svh" aria-labelledby="h-galeria" data-galeria>
   <div class="escena__palco galeria__palco">

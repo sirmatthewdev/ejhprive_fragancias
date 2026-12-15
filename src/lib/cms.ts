@@ -7,6 +7,7 @@ import { CMS_API_KEY, CMS_URL } from 'astro:env/server';
 import { SITE } from '../config/site';
 import { products, type Family, type FormatId, type Gender, type Meter } from '../data/products';
 import { fits, type Stock } from './stock';
+import { BUILT_IN_TERMS, termsOf, type Terms } from './terminos';
 
 export interface Live {
   id: number;
@@ -171,8 +172,10 @@ export async function getCatalog(opts: { fresh?: boolean } = {}): Promise<Map<st
 }
 
 /** Live info for one product, with safe defaults when the CMS is down. */
+/** true once the panel has answered (what is shown is not the built-in fallback) */
+export const catalogIsLive = () => cache !== null;
 export const liveOf = (cat: Map<string, Live> | null, slug: string): Live =>
-  cat?.get(slug) ?? { id: 0, active: true, tag: undefined, prices: { '3': NO_PRICE, '5': NO_PRICE, '100': NO_PRICE }, available: { '3': true, '5': true, '100': true }, stock: null };
+  cat?.get(slug) ?? { id: 0, active: !cat /* the panel answered and doesn't have it: deleted there, gone here */, tag: undefined, prices: { '3': NO_PRICE, '5': NO_PRICE, '100': NO_PRICE }, available: { '3': true, '5': true, '100': true }, stock: null };
 
 export interface OrderInput {
   customer: { name: string; phone: string; email?: string; delivery: 'envio' | 'retiro'; department?: string; province?: string; district?: string; address?: string; reference?: string; message?: string };
@@ -187,7 +190,7 @@ export interface PageTexts {
   aboutTitle?: string; fallbackDescription?: string; relatedTitle?: string;
   decantPhoto?: string | null; placeholderPhoto?: string | null;
 }
-export interface Settings { families: FamilyInfo[] | null; page: PageTexts }
+export interface Settings { families: FamilyInfo[] | null; page: PageTexts; terms: Terms }
 
 // families and the «Página de producto» texts: public, same 30 s freshness as prices
 let settingsCache: { at: number; data: Settings } | null = null;
@@ -196,18 +199,21 @@ async function fetchSettings(): Promise<Settings> {
   try {
     if (!CMS_URL) throw new Error('sin CMS_URL');
     const get = (path: string) => fetch(`${CMS_URL}/cms-api/${path}`, { signal: AbortSignal.timeout(2500) }).then((r) => { if (!r.ok) throw new Error(`CMS ${r.status}`); return r.json(); });
-    const [fams, page] = await Promise.all([get('families?limit=100&sort=order&depth=0'), get('globals/product-page?depth=1')]);
+    const [fams, page, ship] = await Promise.all([
+      get('families?limit=100&sort=order&depth=0'), get('globals/product-page?depth=1'),
+      get('globals/shipping?depth=0').catch(() => null), // a panel without «Envíos y cambios» yet: its absence must not drop the rest
+    ]);
     const families = (fams.docs as any[]).map((f) => ({ id: f.name, blurb: f.blurb ?? '', tone: /^#[0-9a-f]{6}$/i.test(f.color ?? '') ? f.color : '#5B3A8E' }));
     const texts: PageTexts = {};
     for (const k of ['format3', 'format5', 'format100', 'badge1', 'badge2', 'badge3', 'decantKicker', 'decantTitle', 'decantTitleAccent', 'decantText', 'decantButton', 'aboutTitle', 'fallbackDescription', 'relatedTitle'] as const) texts[k] = text(page?.[k]);
     texts.decantPhoto = mediaUrl(page?.decantPhoto);
     texts.placeholderPhoto = mediaUrl(page?.placeholderPhoto);
-    const data = { families: families.length ? families : null, page: texts };
+    const data = { families: families.length ? families : null, page: texts, terms: ship ? termsOf(ship) : settingsCache?.data.terms ?? BUILT_IN_TERMS };
     settingsCache = { at: Date.now(), data };
     return data;
   } catch (e) {
     console.warn('[cms] ajustes no disponibles, uso los de la tienda:', (e as Error).message);
-    return settingsCache?.data ?? { families: null, page: {} };
+    return settingsCache?.data ?? { families: null, page: {}, terms: BUILT_IN_TERMS };
   } finally {
     settingsInflight = null;
   }

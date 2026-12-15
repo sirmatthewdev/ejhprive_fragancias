@@ -6,9 +6,10 @@ import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import Icon from '../../components/ui/Icon.astro';
 import ProductBuy from '../../components/islands/ProductBuy';
 import { productUrl, FORMATS } from '../../data/products';
-import { allProducts, hasContent, relatedTo, getFamilies, getSettings, photoOf, toneOf, withName } from '../../lib/catalog';
+import { allProducts, hasContent, hasStock, inStock, relatedTo, getFamilies, getSettings, photoOf, toneOf, withName } from '../../lib/catalog';
 import { SITE, waLink } from '../../config/site';
 import { cachePage, getCatalog, liveOf } from '../../lib/cms';
+import { terms } from '../../lib/terminos';
 import { audienceUrl, brandUrl, familyUrl, MIN_INDEXABLE, unavailable } from '../../lib/categories';
 import { abs, fitTitle, productGraph, slugify } from '../../lib/seo';
 import { publicStock } from '../../lib/stock';
@@ -27,7 +28,7 @@ const live = liveOf(catalog, p.slug);
 // the buy box re-reads stock from /api/stock as soon as it loads; the structured data can't, so Google never gets a copy older than an hour
 cachePage(Astro.response, catalog, 3600);
 const tone = toneOf(await getFamilies(), p.family);
-const { page } = await getSettings();
+const { page, terms: shopTerms } = await getSettings();
 const photo = photoOf(p, live, page);
 // gallery: main photo, optional «Foto 2» and the decant photo (this product's own, else the shared one)
 const photo2 = live.photo2 ?? null;
@@ -46,7 +47,7 @@ const T = {
   decantButton: withName(page.decantButton ?? 'Elegir decant de 3 ml', p.name),
 };
 const formats = FORMATS.map((f) => ({ ...f, detail: page[`format${f.id}` as 'format3' | 'format5' | 'format100'] ?? f.detail }));
-const visible = everything.filter((r) => liveOf(catalog, r.slug).active);
+const visible = inStock(everything.filter((r) => liveOf(catalog, r.slug).active), catalog); // never suggest a sold-out one
 const related = relatedTo(p, visible);
 // panel photos (JPG, 900 × 1125) as small WebP thumbnails
 const small = async (u: string | null) => (u ? (await getImage({ src: u, width: 200, height: 250, format: 'webp' })).src : null);
@@ -73,7 +74,7 @@ const brandHasPage = visible.filter((r) => slugify(r.brand) === slugify(p.brand)
 const ogImg = photo ? { src: photo } : await getImage({ src: p.img, width: 1200, format: 'jpg' });
 const hasPyramid = pyramid.some((t) => t.notes.length);
 // one variant per format with a real price; nothing is emitted while there are no prices
-const productLd = productGraph(p, live, [ogImg.src, ...(photo2 ? [photo2] : [])].map((u) => abs(u, Astro.site)), Astro.site);
+const productLd = productGraph(p, live, [ogImg.src, ...(photo2 ? [photo2] : [])].map((u) => abs(u, Astro.site)), shopTerms, Astro.site);
 ---
 <Base fullTitle={fullTitle} description={desc} image={ogImg.src} imageAlt={`Frasco de ${title}`} ogType="product" noindex={!hasContent(p)} jsonLd={productLd ? [productLd] : []}>
   <section aria-labelledby="h-pdp" class="wrap pb-20 pt-8" data-pdp>
@@ -117,7 +118,7 @@ const productLd = productGraph(p, live, [ogImg.src, ...(photo2 ? [photo2] : [])]
           <p class="text-[15px] text-sand" data-reveal-self="0.2">{p.familyLabel}{p.family && <> · <a href={familyUrl(p.family)} class="link-u">Familia {p.family.toLowerCase()}</a></>}</p>
         </div>
         <div data-reveal-self="0.3">
-          <ProductBuy client:load slug={p.slug} name={p.name} brand={p.brand} href={productUrl(p)} images={{ frasco: photoThumb ?? thumbFrasco.src, decant: decantThumb ?? thumbDecant.src }} prices={prices} available={live.available} stock={publicStock(live.stock)} formats={formats} waBase={waLink()} />
+          <ProductBuy client:load slug={p.slug} name={p.name} brand={p.brand} href={productUrl(p)} images={{ frasco: photoThumb ?? thumbFrasco.src, decant: decantThumb ?? thumbDecant.src }} prices={prices} available={live.available} stock={publicStock(live.stock)} formats={formats} waBase={waLink()} dispatch={terms(shopTerms).prepShort} />
         </div>
         <ul class="grid grid-cols-3 gap-3 rounded-2xl bg-graphite p-4 text-center text-xs text-sand" data-reveal>
           <li class="flex flex-col items-center gap-2"><Icon name="shield" size={18} class="text-lilac" />{T.badges[0]}</li>
@@ -170,7 +171,7 @@ const productLd = productGraph(p, live, [ogImg.src, ...(photo2 ? [photo2] : [])]
         <p class="kicker" data-reveal-self>{T.decantKicker}</p>
         <h2 id="h-dec" class="text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]" data-split>{T.decantTitle} <em class="text-gold">{T.decantAccent}</em></h2>
         <p class="leading-relaxed text-sand" data-reveal-self>{T.decantText}</p>
-        <button type="button" class="btn btn-violet btn-fill self-start" data-pick5 data-magnetic>{T.decantButton} <Icon name="arrow" size={16} /></button>
+        <button type="button" class="btn btn-violet btn-fill self-start" data-pick5 data-magnetic disabled={!hasStock(live, 'decant')}>{hasStock(live, 'decant') ? <>{T.decantButton} <Icon name="arrow" size={16} /></> : 'Decants sin stock por ahora'}</button>
       </div>
     </div>
   </section>

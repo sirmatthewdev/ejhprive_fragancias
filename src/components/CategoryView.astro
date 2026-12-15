@@ -6,13 +6,16 @@ import Breadcrumbs from './ui/Breadcrumbs.astro';
 import Icon from './ui/Icon.astro';
 import { collectionPage } from '../lib/seo';
 import { liveOf, type Live } from '../lib/cms';
+import { inStock } from '../lib/catalog';
+import { waLink } from '../config/site';
 import { DECANTS_URL, type Category } from '../lib/categories';
 
 interface Props { category: Category; siblings: Category[]; catalog: Map<string, Live> | null }
 const { category: c, siblings, catalog } = Astro.props;
-const n = c.products.length;
+const products = inStock(c.products, catalog); // sold out = not listed; the category keeps its page
+const n = products.length;
 ---
-<Base fullTitle={c.title} description={c.description} noindex={!c.indexable} jsonLd={[collectionPage({ name: c.h1, description: c.description, path: c.path, products: c.products }, Astro.site)]}>
+<Base fullTitle={c.title} description={c.description} noindex={!c.indexable} jsonLd={[collectionPage({ name: c.h1, description: c.description, path: c.path, products }, Astro.site)]}>
   <section aria-labelledby="h-cat" class="bg-[linear-gradient(180deg,#170E1D,#0B0A0D)]">
     <div class="wrap flex flex-col gap-4 pb-8 pt-10">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Productos', href: '/productos/' }, { label: c.name }]} />
@@ -27,8 +30,14 @@ const n = c.products.length;
       <p class="text-[13px] text-mist">{n} {n === 1 ? 'fragancia' : 'fragancias'}</p>
       <a href={c.filterHref} rel="nofollow" class="link-u py-2 text-[13px] text-sand hover:text-cream">Combinar filtros en el catálogo</a>
     </div>
+    {n === 0 && (
+      <div class="flex flex-col items-start gap-4 py-10">
+        <p class="font-serif text-3xl">Sin stock por ahora</p>
+        <a href={waLink(`Hola EJH PRIVÉ, ¿me avisan cuando vuelvan los ${c.h1}?`)} target="_blank" rel="noopener" class="btn btn-ghost h-11 px-5">Avísame por WhatsApp</a>
+      </div>
+    )}
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-6 gap-y-12" data-list={c.h1}>
-      {c.products.map((p, i) => <li><ProductCard p={p} live={liveOf(catalog, p.slug)} priority={i === 0} headingLevel="h2" /></li>)}
+      {products.map((p, i) => <li><ProductCard p={p} live={liveOf(catalog, p.slug)} priority={i === 0} headingLevel="h2" /></li>)}
     </ul>
 
     <nav aria-label="Otras categorías" class="mt-20 flex flex-col gap-4 border-t border-cream/10 pt-8">

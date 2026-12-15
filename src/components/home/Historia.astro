@@ -1,15 +1,17 @@
 ---
-/** «Quiénes somos» on the home: photo + story, four true figures that count up, and the WhatsApp call. */
+/** «Quiénes somos» on the home: photo + story, figures counted from the panel, and the WhatsApp call. */
 import { Image } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
 // a hand holding a bottle, in black and white
 import about from '../../assets/img/frase-perfume.jpg';
-import { ABOUT } from '../../data/about';
+import { aboutOf } from '../../data/about';
+import { getFacts } from '../../lib/datos';
 import type { HomeContent } from '../../lib/home';
 import { waLink } from '../../config/site';
 
 interface Props { cta: HomeContent['cta'] }
 const { cta } = Astro.props;
+const ABOUT = aboutOf(await getFacts());
 ---
 <section id="nosotros" class="cubre on-cream surface-cream text-plum" aria-labelledby="h-historia" data-historia>
   <div class="wrap max-w-[1180px] py-[clamp(88px,11vw,150px)]">

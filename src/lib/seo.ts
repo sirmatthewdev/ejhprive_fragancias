@@ -2,7 +2,8 @@
  * URLs, titles and structured data shared by every page. Structured data only states what the page shows:
  * no price, rating, code or policy that the shop doesn't really have.
  */
-import { RETURNS, SHIPPING, SITE, SOCIALS } from '../config/site';
+import { RETURNS, SITE, SOCIALS } from '../config/site';
+import type { Terms } from './terminos';
 import { FORMATS, productUrl, type FormatId, type Product } from '../data/products';
 import type { Live } from './cms';
 
@@ -45,40 +46,41 @@ const ORG = '/#organizacion';
 const WEBSITE = '/#sitio';
 
 const PE = { '@type': 'DefinedRegion', addressCountry: SITE.country };
-const days = ([min, max]: readonly [number, number]) => ({ '@type': 'QuantitativeValue', minValue: min, maxValue: max, unitCode: 'DAY' });
+const days = (min: number, max: number) => ({ '@type': 'QuantitativeValue', minValue: min, maxValue: max, unitCode: 'DAY' });
 const soles = (v: Ld) => ({ '@type': 'MonetaryAmount', ...v, currency: 'PEN' });
 
 /** Per-offer shipping: the most a single product can cost to ship (the free threshold is on the whole order, below). */
-const shippingDetails: Ld = {
-  '@type': 'OfferShippingDetails', shippingDestination: PE, shippingRate: soles({ maxValue: SHIPPING.maxCost }),
-  deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: days(SHIPPING.handlingDays), transitTime: days(SHIPPING.transitDays) },
-};
+const handling = (t: Terms) => days(Math.ceil(t.prepMin / 24), Math.ceil(t.prepMax / 24));
+const shippingDetails = (t: Terms): Ld => ({
+  '@type': 'OfferShippingDetails', shippingDestination: PE, shippingRate: soles({ maxValue: t.costMax }),
+  deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: handling(t), transitTime: days(t.transitMin, t.transitMax) },
+});
 
 /** Sealed bottles: a finite return window. Decants only take back faulty units, which is a warranty, not a return. */
-const returnPolicy = (decant: boolean, site: URL | undefined): Ld => decant
+const returnPolicy = (decant: boolean, t: Terms, site: URL | undefined): Ld => decant
   ? { '@type': 'MerchantReturnPolicy', applicableCountry: SITE.country, returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' }
   : {
     '@type': 'MerchantReturnPolicy', applicableCountry: SITE.country,
-    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: RETURNS.days,
+    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: t.returnDays,
     returnMethod: 'https://schema.org/ReturnByMail',
     returnFees: `https://schema.org/${RETURNS.customerPaysShipping ? 'ReturnFeesCustomerResponsibility' : 'FreeReturn'}`,
     itemCondition: 'https://schema.org/NewCondition', merchantReturnLink: abs(RETURNS.path, site),
   };
 
-/** Shop-wide shipping policy: up to S/ 25 for orders up to S/ 300, free above it. */
-const shippingService: Ld = {
+/** Shop-wide shipping policy: the highest cost up to the free-shipping amount (if there is one), free above it. */
+const shippingService = (t: Terms): Ld => ({
   '@type': 'ShippingService',
-  handlingTime: { '@type': 'ServicePeriod', duration: days(SHIPPING.handlingDays) },
-  shippingConditions: [
-    { orderValue: soles({ maxValue: SHIPPING.freeOver }), shippingRate: soles({ maxValue: SHIPPING.maxCost }) },
-    { orderValue: soles({ minValue: SHIPPING.freeOver + 0.01 }), shippingRate: soles({ value: 0 }) },
-  ].map((c) => ({ '@type': 'ShippingConditions', shippingDestination: PE, ...c, transitTime: { '@type': 'ServicePeriod', duration: days(SHIPPING.transitDays) } })),
-};
+  handlingTime: { '@type': 'ServicePeriod', duration: handling(t) },
+  shippingConditions: (t.freeOver ? [
+    { orderValue: soles({ maxValue: t.freeOver }), shippingRate: soles({ maxValue: t.costMax }) },
+    { orderValue: soles({ minValue: t.freeOver + 0.01 }), shippingRate: soles({ value: 0 }) },
+  ] : [{ shippingRate: soles({ maxValue: t.costMax }) }]).map((c) => ({ '@type': 'ShippingConditions', shippingDestination: PE, ...c, transitTime: { '@type': 'ServicePeriod', duration: days(t.transitMin, t.transitMax) } })),
+});
 
 /** The shop and its website: on every page, so the other entities can point to them. */
-export const siteGraph = (site: URL | undefined): Ld[] => [
+export const siteGraph = (site: URL | undefined, t: Terms, description: string): Ld[] => [
   {
-    '@type': 'OnlineStore', '@id': abs(ORG, site), name: SITE.name, url: abs('/', site), description: SITE.description,
+    '@type': 'OnlineStore', '@id': abs(ORG, site), name: SITE.name, url: abs('/', site), description,
     logo: { '@type': 'ImageObject', url: abs('/icon-512.png', site), width: 512, height: 512 },
     image: abs('/media/og.jpg', site),
     ...(SITE.legal.businessName && { legalName: SITE.legal.businessName }),
@@ -87,7 +89,7 @@ export const siteGraph = (site: URL | undefined): Ld[] => [
     ...(SITE.whatsapp && { contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: `+${SITE.whatsapp}`, areaServed: SITE.country, availableLanguage: 'es' } }),
     address: { '@type': 'PostalAddress', addressCountry: SITE.country, ...(SITE.legal.address && { streetAddress: SITE.legal.address }) },
     areaServed: { '@type': 'Country', name: 'Perú' },
-    hasShippingService: shippingService,
+    hasShippingService: shippingService(t),
     ...(SOCIALS.length && { sameAs: SOCIALS.map((s) => s.href) }),
   },
   { '@type': 'WebSite', '@id': abs(WEBSITE, site), name: SITE.name, url: abs('/', site), inLanguage: 'es-PE', publisher: { '@id': abs(ORG, site) } },
@@ -109,7 +111,7 @@ export const collectionPage = (o: { name: string; description: string; path: str
  * `?formato=`, whose canonical is the plain product URL. null when nothing has a price yet.
  * No `sku`: the shop doesn't have product codes of its own.
  */
-export function productGraph(p: Product, live: Live, images: string[], site: URL | undefined): Ld | null {
+export function productGraph(p: Product, live: Live, images: string[], t: Terms, site: URL | undefined): Ld | null {
   const url = abs(productUrl(p), site);
   const title = `${p.brand} ${p.name}`;
   const priced = [...FORMATS].reverse().filter((f) => live.prices[f.id].price != null);
@@ -119,8 +121,8 @@ export function productGraph(p: Product, live: Live, images: string[], site: URL
     availability: `https://schema.org/${live.available[f] ? 'InStock' : 'OutOfStock'}`,
     ...(f === '100' && { itemCondition: 'https://schema.org/NewCondition' }),
     ...(live.prices[f].until && { priceValidUntil: live.prices[f].until }),
-    shippingDetails,
-    hasMerchantReturnPolicy: returnPolicy(f !== '100', site),
+    shippingDetails: shippingDetails(t),
+    hasMerchantReturnPolicy: returnPolicy(f !== '100', t, site),
     seller: { '@id': abs(ORG, site) },
   });
   const shared = { brand: { '@type': 'Brand', name: p.brand }, category: 'Perfumes', ...(p.desc && { description: p.desc }), image: images };

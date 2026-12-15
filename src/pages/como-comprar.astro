@@ -1,7 +1,7 @@
 ---
 /**
- * Cómo comprar: the whole order in one page. Every number comes from src/config/site.ts (SHIPPING, RETURNS,
- * SITE.dispatch), the same source as the home trail («Del frasco a tu puerta») and the FAQ, so they can't disagree.
+ * Cómo comprar: the whole order in one page. Every number comes from the panel («Envíos y cambios»),
+ * the same source as the home trail («Del frasco a tu puerta») and the FAQ, so they can't disagree.
  */
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
@@ -13,33 +13,34 @@ import { faqJsonLd } from '../data/faq';
 import { getHome, homeIsLive } from '../lib/home';
 import { cachePage } from '../lib/cms';
 import { CUT, cutoutOf } from '../lib/cutouts';
-import { RETURNS, SHIPPING, SITE, waLink } from '../config/site';
+import { RETURNS, SITE, waLink } from '../config/site';
+import { getFacts } from '../lib/datos';
 
 export const prerender = false; // questions come from the panel
 const FAQ = (await getHome()).faqs;
 cachePage(Astro.response, homeIsLive());
 
-const S = SHIPPING;
+const S = (await getFacts()).terms;
 const hecho = [
-  { valor: '24–48 h', texto: 'hábiles para preparar tu pedido' },
-  { valor: `${S.transitDays[0]}–${S.transitDays[1]} días`, texto: `con ${S.carrier}, con seguimiento` },
-  { valor: `S/ ${S.minCost}–${S.maxCost}`, texto: 'de envío, según el destino' },
-  { valor: 'Gratis', texto: `en compras de más de S/ ${S.freeOver}` },
+  { valor: S.prepShort, texto: 'hábiles para preparar tu pedido' },
+  { valor: S.transitShort, texto: `con ${S.carrier}, con seguimiento` },
+  { valor: S.costShort, texto: 'de envío, según el destino' },
+  S.freeOver ? { valor: 'Gratis', texto: `en compras de más de S/ ${S.freeOver}` } : { valor: S.returns, texto: 'para devolver un frasco sellado' },
 ];
 const pasos = [
   { icon: 'drop', titulo: 'Elige tu perfume', texto: 'Explora la colección y elige el formato: decant de 3 ml o 5 ml para probarlo, o el frasco de 100 ml.', nota: '3 ml · 5 ml · 100 ml' },
   { icon: 'bag', titulo: 'Arma tu bolsa', texto: 'Combina frascos y decants en un mismo pedido. Desde la bolsa lo envías a WhatsApp con un toque.', nota: 'Frascos y decants juntos' },
   { icon: 'chat', titulo: 'Confirma por WhatsApp', texto: 'Te confirmamos el precio y el costo de envío a tu ciudad antes de que pagues. Si tienes dudas sobre un aroma, pregúntanos.', nota: 'Todavía no pagas nada' },
   { icon: 'cash', titulo: 'Paga como prefieras', texto: 'Con Yape, Plin o transferencia bancaria. Te enviamos los datos por WhatsApp y nos mandas la constancia.', nota: 'pago' },
-  { icon: 'truck', titulo: 'Lo preparamos y te llega', texto: `En ${SITE.dispatch} lo dejamos listo: los decants se fraccionan del frasco original, sellados y con lote. Luego viaja con ${S.carrier} en ${S.transitDays[0]} a ${S.transitDays[1]} días.`, nota: 'Con número de seguimiento' },
+  { icon: 'truck', titulo: 'Lo preparamos y te llega', texto: `En ${S.prep} lo dejamos listo: los decants se fraccionan del frasco original, sellados y con lote. Luego viaja con ${S.carrier} en ${S.transit}.`, nota: 'Con número de seguimiento' },
 ] as const;
 const condiciones = [
-  { t: 'Costo de envío', d: `De S/ ${S.minCost} a S/ ${S.maxCost}, según el destino. Te lo confirmamos antes de pagar.` },
-  { t: 'Envío gratis', d: `En compras de más de S/ ${S.freeOver}.` },
+  { t: 'Costo de envío', d: `${S.cost}, según el destino. Te lo confirmamos antes de pagar.` },
+  ...(S.freeOver ? [{ t: 'Envío gratis', d: `En compras de más de S/ ${S.freeOver}.` }] : []),
   { t: 'Cobertura', d: `Todo el Perú, con ${S.carrier} y número de seguimiento.` },
-  { t: 'Tiempos', d: `${SITE.dispatch} de preparación y ${S.transitDays[0]} a ${S.transitDays[1]} días de tránsito.` },
+  { t: 'Tiempos', d: `${S.prep} de preparación y ${S.transit} de tránsito.` },
   { t: 'Embalaje', d: 'Protegido, con los decants sellados e identificados.' },
-  { t: 'Cambios', d: `Frascos sellados en su empaque original, dentro de ${RETURNS.days} días.`, href: RETURNS.path },
+  { t: 'Cambios', d: `Frascos sellados en su empaque original, dentro de ${S.returns}.`, href: RETURNS.path },
 ];
 
 // three bottles fanned behind the title (the same cut-outs as the hero)
@@ -49,7 +50,7 @@ const trio = await Promise.all(['khamrah', '9-pm', 'yara-pink'].map(async (s) =>
 }));
 const wa = waLink('Hola, quiero hacer un pedido en EJH PRIVÉ.');
 ---
-<Base title="Cómo Comprar Perfumes Online en Perú" description="Comprar en EJH PRIVÉ: elige tu perfume, confirma por WhatsApp y recíbelo en todo el Perú. Preparación en 24 a 48 horas hábiles y pagos con Yape, Plin o transferencia." jsonLd={[faqJsonLd(FAQ)]}>
+<Base title="Cómo Comprar Perfumes Online en Perú" description={`Comprar en EJH PRIVÉ: elige tu perfume, confirma por WhatsApp y recíbelo en todo el Perú. Preparación en ${S.prep} y pagos con Yape, Plin o transferencia.`} jsonLd={[faqJsonLd(FAQ)]}>
   <!-- intro: title, the two ways forward, and three bottles on a glow -->
   <section aria-labelledby="h-how" class="cc-intro relative overflow-hidden">
     <div class="wrap relative grid items-center gap-10 pb-10 pt-12 lg:grid-cols-[1.1fr_.9fr] lg:pb-16 lg:pt-16">

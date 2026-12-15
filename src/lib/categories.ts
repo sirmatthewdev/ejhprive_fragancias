@@ -4,7 +4,7 @@
  * near-duplicate pages. Texts come from the panel and from each product's own sheet.
  */
 import type { Product } from '../data/products';
-import { getFamilies, hasContent, visibleProducts } from './catalog';
+import { getFamilies, hasContent, inStock, visibleProducts } from './catalog';
 import { cachePage, getCatalog, type FamilyInfo, type Live } from './cms';
 import { getHome, homeIsLive, type Brand } from './home';
 import { fitTitle, joinAnd, listUpTo, slugify } from './seo';
@@ -58,47 +58,54 @@ const titled = (...options: string[]) => fitTitle(...options.map((t) => `${t} | 
 const build = (c: Omit<Category, 'indexable'>): Category | null =>
   c.products.length ? { ...c, indexable: c.products.filter(hasContent).length >= MIN_INDEXABLE } : null;
 
-export interface CategoryData { products: Product[]; families: FamilyInfo[]; brands: Brand[] }
+export interface CategoryData { products: Product[]; families: FamilyInfo[]; brands: Brand[]; catalog: Map<string, Live> | null }
+/** what the texts count and name: the ones with stock (all of them if everything is sold out) */
+const offered = (own: Product[], d: CategoryData) => { const s = inStock(own, d.catalog); return s.length ? s : own; };
 
-export function brandCategory(slug: string, { products, brands }: CategoryData): Category | null {
+export function brandCategory(slug: string, d: CategoryData): Category | null {
+  const { products, brands } = d;
   const own = products.filter((p) => slugify(p.brand) === slug);
   if (!own.length) return null;
+  const s = offered(own, d);
   const name = brandName(own[0].brand, brands);
   const house = brands.find((b) => slugify(b.name) === slug)?.house?.text;
   return build({
     path: brandUrl(name), kicker: 'Marca', name, h1: `Perfumes ${name}`, products: own,
     title: titled(`Perfumes ${name} Originales en Perú`, `Perfumes ${name}`),
-    description: `Perfumes ${name} originales en Perú: ${names(own)}. Frasco de 100 ml o decants de 3 y 5 ml, con envío a todo el país.`,
-    intro: [...(house ? [house] : []), `${count(own.length)} ${name} ${own.length === 1 ? 'original' : 'originales'}, ${FORMATS_TEXT}.${notesText(own)}`],
+    description: `Perfumes ${name} originales en Perú: ${names(s)}. Frasco de 100 ml o decants de 3 y 5 ml, con envío a todo el país.`,
+    intro: [...(house ? [house] : []), `${count(s.length)} ${name} ${s.length === 1 ? 'original' : 'originales'}, ${FORMATS_TEXT}.${notesText(s)}`],
     filterHref: `/productos/?marca=${encodeURIComponent(own[0].brand)}`,
   });
 }
 
-export function familyCategory(slug: string, { products, families }: CategoryData): Category | null {
+export function familyCategory(slug: string, d: CategoryData): Category | null {
+  const { products, families } = d;
   const f = families.find((x) => slugify(x.id) === slug);
   if (!f) return null;
-  const own = products.filter((p) => p.family === f.id);
+  const own = products.filter((p) => p.family === f.id), s = offered(own, d);
   const name = f.id.toLowerCase();
   return build({
     path: familyUrl(f.id), kicker: 'Familia olfativa', name: f.id, h1: `Perfumes de familia ${name}`, products: own,
     title: titled(`Perfumes de Familia ${f.id} en Perú`, `Perfumes de Familia ${f.id}`),
-    description: `Perfumes originales de familia ${name}: ${names(own)}. Frasco de 100 ml o decants de 3 y 5 ml, con envío a todo el Perú.`,
-    intro: [`${f.blurb ? `${f.blurb}. ` : ''}${count(own.length)} de familia ${name}, ${FORMATS_TEXT}.${notesText(own)}`],
+    description: `Perfumes originales de familia ${name}: ${names(s)}. Frasco de 100 ml o decants de 3 y 5 ml, con envío a todo el Perú.`,
+    intro: [`${f.blurb ? `${f.blurb}. ` : ''}${count(s.length)} de familia ${name}, ${FORMATS_TEXT}.${notesText(s)}`],
     filterHref: `/productos/?familia=${encodeURIComponent(f.id)}`,
   });
 }
 
 /** Unisex scents are listed under both Hombre and Mujer, as in the catalogue's filter. */
-export function audienceCategory(slug: string, { products }: CategoryData): Category | null {
+export function audienceCategory(slug: string, d: CategoryData): Category | null {
+  const { products } = d;
   const a = AUDIENCES.find((x) => x.slug === slug);
   if (!a) return null;
   const unisex = a.gender === 'Unisex' ? [] : products.filter((p) => p.gender === 'Unisex');
-  const own = [...products.filter((p) => p.gender === a.gender), ...unisex];
+  const own = [...products.filter((p) => p.gender === a.gender), ...unisex], s = offered(own, d);
+  const both = s.filter((p) => unisex.includes(p)).length;
   return build({
     path: audienceUrl(a.gender), kicker: 'Para quién', name: a.name, h1: a.h1, products: own,
     title: titled(a.gender === 'Unisex' ? 'Perfumes Unisex Originales en Perú' : `Perfumes para ${a.name} Originales en Perú`),
-    description: `${a.h1} originales en Perú: ${names(own)}. Frasco de 100 ml o decants de 3 y 5 ml, con envío a todo el país.`,
-    intro: [`${count(own.length)}${unisex.length ? ` (${unisex.length} unisex)` : ''}, ${FORMATS_TEXT}.${notesText(own)}`],
+    description: `${a.h1} originales en Perú: ${names(s)}. Frasco de 100 ml o decants de 3 y 5 ml, con envío a todo el país.`,
+    intro: [`${count(s.length)}${both ? ` (${both} unisex)` : ''}, ${FORMATS_TEXT}.${notesText(s)}`],
     filterHref: `/productos/?para=${encodeURIComponent(a.gender)}`,
   });
 }
@@ -135,7 +142,7 @@ export async function loadCategory(
   const category = kind(slug, d);
   if (!category) return d.catalog ? new Response(null, { status: 404 }) : unavailable();
   cachePage(response, d.live);
-  return { category, siblings: allCategories(d).filter((c) => c.indexable && c.path !== category.path), catalog: d.catalog };
+  return { category, siblings: allCategories(d).filter((c) => c.indexable && c.path !== category.path && inStock(c.products, d.catalog).length), catalog: d.catalog };
 }
 
 /** The panel is unreachable and this page depends on it: a temporary error, so Google keeps the page it knows. */

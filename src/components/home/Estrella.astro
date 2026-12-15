@@ -54,7 +54,7 @@ const pins = [
     </div>
 
     <a href={productUrl(p)} class="estrella__selo" data-e-selo>
-      <span>Comprar {p.name}</span><span class="text-cream/60">{money(live.prices['100'].price)}</span>
+      <span>Comprar {p.name}</span><span class="text-cream/60">{money(live.prices[live.available['100'] ? '100' : live.available['3'] ? '3' : live.available['5'] ? '5' : '100'].price)}</span>
       <span class="estrella__selo-ic"><Icon name="arrow-up-right" size={15} stroke={1.8} /></span>
     </a>
   </div>

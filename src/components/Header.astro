@@ -8,6 +8,7 @@ import { NAV } from '../config/site';
 import { productUrl, GENDERS } from '../data/products';
 import { getProducts, getFamilies, getSettings, photoOf } from '../lib/catalog';
 import { liveOf } from '../lib/cms';
+import { getFacts } from '../lib/datos';
 import { audienceUrl, DECANTS_URL, familyUrl } from '../lib/categories';
 
 interface Props { overlay?: boolean }
@@ -16,6 +17,7 @@ const path = Astro.url.pathname;
 const { catalog, products } = await getProducts();
 const families = await getFamilies();
 const { page } = await getSettings();
+const { decantText } = await getFacts();
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.replace(/#.*/, '')) && !href.includes('#'));
 ---
 <header
@@ -29,7 +31,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   <div class="grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 group-data-[scrolled]/h:grid-rows-[0fr]">
     <div class="overflow-hidden">
       <p class="flex h-9 items-center justify-center gap-5 border-b border-cream/[0.07] bg-ink/90 text-[12.5px] font-medium text-sand">
-        <span>Decants de 3 y 5 ml</span>
+        <span>{decantText || 'Frascos de 100 ml'}</span>
         <span class="hidden text-[8px] text-lilac/80 sm:inline" aria-hidden="true">✦</span>
         <span class="hidden sm:inline">Fragancias 100% originales</span>
         <span class="hidden text-[8px] text-lilac/80 md:inline" aria-hidden="true">✦</span>
@@ -136,12 +138,29 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     transition: margin .6s var(--ease-out-expo), border-radius .6s var(--ease-out-expo), background-color .45s, border-color .45s, box-shadow .45s;
   }
   :global([data-header]:not([data-overlay])) .topo-barra { background: var(--color-onyx); border-color: rgb(241 232 216 / .1); }
-  /* scrolled: floating, with a margin all round, rounded, see-through (no blur: it would be redrawn on every scroll frame) */
+  /*
+   * scrolled: a floating pane of glass. The glass lives in its own layer (::before) that fades in, so the bar's
+   * margin and radius can animate without redrawing the blur, and the mega menu inside is not affected by it.
+   * The backdrop is darkened as well as blurred: cream text stays readable over the cream sections.
+   */
+  .topo-barra::before, .topo-barra::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .5s var(--ease-out-expo); }
+  .topo-barra::before {
+    z-index: -2; background: linear-gradient(180deg, rgb(38 29 50 / .5), rgb(14 11 18 / .62));
+    -webkit-backdrop-filter: blur(18px) saturate(1.7) brightness(.5); backdrop-filter: blur(18px) saturate(1.7) brightness(.5);
+  }
+  /* light on the glass: a bright top edge and a soft sheen from the left */
+  .topo-barra::after {
+    z-index: -1; box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -1px 0 rgb(255 255 255 / .04);
+    background: linear-gradient(100deg, rgb(255 255 255 / .09), transparent 32%, transparent 72%, rgb(201 182 228 / .07));
+  }
   :global([data-header][data-scrolled]) .topo-barra {
     margin: 10px clamp(10px, 2vw, 28px) 0; border-width: 1px; border-radius: 20px;
-    background: rgb(16 13 20 / .86); border-color: rgb(241 232 216 / .12);
-    box-shadow: 0 14px 40px -16px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .05);
+    background: transparent; border-color: rgb(241 232 216 / .14);
+    box-shadow: 0 18px 44px -18px rgb(0 0 0 / .6);
   }
+  :global([data-header][data-scrolled]) .topo-barra::before, :global([data-header][data-scrolled]) .topo-barra::after { opacity: 1; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .topo-barra::before { background: rgb(16 13 20 / .9); } }
+  @media (prefers-reduced-transparency: reduce) { .topo-barra::before { background: rgb(16 13 20 / .96); -webkit-backdrop-filter: none; backdrop-filter: none; } }
   :global([data-header][data-scrolled]) .mega { margin-top: 8px; border-radius: 20px; border: 1px solid rgb(241 232 216 / .1); }
   /* close the mega menu with a short grace period so a diagonal move toward the panel doesn't drop it */
   .mega { transition-delay: 280ms; }

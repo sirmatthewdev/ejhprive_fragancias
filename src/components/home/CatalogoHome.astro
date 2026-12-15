@@ -1,6 +1,6 @@
 ---
 /**
- * «Catálogo» on the home: dark sheet (our graphite + violet glow) that slides over the hero. Filters (for whom, house) and a search
+ * «Catálogo» on the home: dark sheet (our graphite + violet glow) that slides over the hero. A filter (for whom) and a search
  * work on the cards already on the page. At most 10 at a time (5 × 2); «Ver más» opens 10 more.
  */
 import ProductCard from '../ProductCard.astro';
@@ -11,7 +11,6 @@ import type { HomeContent } from '../../lib/home';
 
 interface Props { content: HomeContent['collection']; products: Product[]; catalog: Map<string, Live> | null }
 const { content: C, products, catalog } = Astro.props;
-const houses = [...new Set(products.map((p) => p.brand))];
 const PASO = 10;
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const PARA = [
@@ -31,16 +30,11 @@ const PARA = [
       <a href="/productos/" class="btn btn-cream h-11 px-5 text-[13px]" data-magnetic>{C.button} <Icon name="arrow" size={14} /></a>
     </div>
 
-    <!-- filters stay under the header while browsing -->
-    <div class="cat-barra sticky top-0 z-20 -mx-3 mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl px-3 py-3" data-cat-bar>
+    <!-- filters stay right below the floating header while browsing (--bajo-topo, global.css) -->
+    <div class="cat-barra sticky top-(--bajo-topo) z-20 -mx-3 mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl px-3 py-3" data-cat-bar>
       <div class="flex items-center gap-2" role="group" aria-label="Para quién">
         <span class="mr-1 text-[12.5px] font-medium text-mist">Para</span>
         {PARA.map((f, i) => <button type="button" class="cat-chip" data-cat-axis="g" data-cat-val={f.id} aria-pressed={String(i === 0)}>{f.label}</button>)}
-      </div>
-      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Casa">
-        <span class="mr-1 text-[12.5px] font-medium text-mist">Casa</span>
-        <button type="button" class="cat-chip" data-cat-axis="b" data-cat-val="todas" aria-pressed="true">Todas</button>
-        {houses.map((h) => <button type="button" class="cat-chip" data-cat-axis="b" data-cat-val={h} aria-pressed="false">{h}</button>)}
       </div>
       <label class="relative ml-auto flex h-10 w-full items-center sm:w-[280px]">
         <span class="sr-only">Buscar un perfume</span>
@@ -51,7 +45,7 @@ const PARA = [
 
     <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" data-list="Inicio" data-cat-grid data-paso={PASO}>
       {products.map((p, i) => (
-        <div data-cat-item data-g={p.gender} data-b={p.brand} data-q={norm(`${p.name} ${p.brand} ${p.familyLabel} ${p.accord}`)} hidden={i >= PASO}>
+        <div data-cat-item data-g={p.gender} data-q={norm(`${p.name} ${p.brand} ${p.familyLabel} ${p.accord}`)} hidden={i >= PASO}>
           <ProductCard p={p} live={liveOf(catalog, p.slug)} />
         </div>
       ))}
@@ -72,7 +66,7 @@ const PARA = [
   .cat-titulo { font-family: var(--font-sans); font-weight: 500; text-transform: none; letter-spacing: -.045em; }
   /* the sheet's edge catches a little light, so it reads over the dark hero */
   .cat-hoja { box-shadow: 0 -28px 60px -24px rgb(0 0 0 / .7), inset 0 1px 0 rgb(241 232 216 / .09); }
-  .cat-barra { background: color-mix(in oklab, var(--color-graphite) 96%, transparent); }
+  .cat-barra { background: var(--color-graphite); }
   .cat-chip {
     height: 2.4rem; padding: 0 1.05rem; border-radius: 999px; font-size: 15px; font-weight: 500; cursor: pointer;
     border: 1px solid rgb(241 232 216 / .18); color: var(--color-cream); transition: background-color .35s, color .35s, border-color .35s;
@@ -94,7 +88,7 @@ const PARA = [
     const q = root.querySelector<HTMLInputElement>('[data-cat-q]')!;
     const empty = root.querySelector<HTMLElement>('[data-cat-empty]')!;
     const count = root.querySelector<HTMLElement>('[data-cat-count]')!;
-    const state = { g: 'todos', b: 'todas', q: '' };
+    const state = { g: 'todos', q: '' };
     let limite = PASO;
     const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
@@ -104,8 +98,7 @@ const PARA = [
       const hits = items.filter((it) => {
         // unisex scents are listed for both
         const okG = state.g === 'todos' || it.dataset.g === state.g || it.dataset.g === 'Unisex';
-        const okB = state.b === 'todas' || it.dataset.b === state.b;
-        return okG && okB && words.every((w) => it.dataset.q!.includes(w));
+        return okG && words.every((w) => it.dataset.q!.includes(w));
       });
       const antes = new Set(items.filter((it) => !it.hidden));
       for (const it of items) it.hidden = true;
@@ -118,12 +111,14 @@ const PARA = [
       const anima = novos ? shown.filter((it) => !antes.has(it)) : shown;
       if (!reduced()) gsap.fromTo(anima, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.035, ease: 'ejh-out', overwrite: true, clearProps: 'transform,opacity,visibility' });
     };
+    // picked from further down the list: back to the first result, right below the filters
+    const barra = root.querySelector<HTMLElement>('[data-cat-bar]')!;
+    const alInicio = () => { const d = grid.getBoundingClientRect().top - barra.getBoundingClientRect().bottom - 24; if (d < 0) scrollTo({ top: scrollY + d, behavior: 'instant' as ScrollBehavior }); };
     mas.addEventListener('click', () => { limite += PASO; apply(true); });
     root.querySelectorAll<HTMLButtonElement>('[data-cat-axis]').forEach((b) => b.addEventListener('click', () => {
-      const axis = b.dataset.catAxis as 'g' | 'b';
-      state[axis] = b.dataset.catVal!; limite = PASO;
-      root.querySelectorAll(`[data-cat-axis="${axis}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      apply();
+      state.g = b.dataset.catVal!; limite = PASO;
+      root.querySelectorAll('[data-cat-axis]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply(); alInicio();
     }));
     let t = 0;
     const onInput = () => { clearTimeout(t); t = window.setTimeout(() => { state.q = q.value; limite = PASO; apply(); }, 140); };

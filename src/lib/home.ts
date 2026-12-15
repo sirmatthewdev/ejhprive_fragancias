@@ -41,7 +41,7 @@ const BUILT_IN_BRANDS: Brand[] = [
 const DEFAULTS = {
   hero: {
     kicker: 'Perfumería árabe · 100% original', title: 'El arte de llevar', titleAccent: 'una firma.',
-    lead: 'Khamrah, 9 PM, Mandarin Sky y más, en frasco de 100 ml o en decants de 3 y 5 ml para descubrirlos en tu piel.',
+    lead: '', // empty = names the perfumes on the cover (pages/index.astro)
     primary: 'Explorar colección', secondary: 'Descubrir decants',
     scenes: [] as string[], // «Perfumes de la portada»; empty = the house five (pages/index.astro)
   },

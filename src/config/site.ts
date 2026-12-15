@@ -8,13 +8,12 @@ export const SITE = {
   locale: 'es_PE',
   country: 'PE',
   description:
-    'Perfumería árabe 100% original en Perú: Lattafa, Armaf, Rasasi y Afnan en frasco de 100 ml y decants de 3 y 5 ml fraccionados del frasco original.',
+    'Perfumería árabe 100% original en Perú, en frasco de 100 ml y decants de 3 y 5 ml fraccionados del frasco original.', // the real one names the houses in stock (src/lib/datos.ts)
   whatsapp: '51944093055', // único número de atención y pedidos
   whatsappDisplay: '+51 944 093 055',
   instagram: 'https://www.instagram.com/perfumeriaejh/',
   tiktok: 'https://www.tiktok.com/@perfumeriaejh',
   email: '', // [correo de contacto]
-  dispatch: '24 a 48 horas hábiles',
   /** Required on the Libro de Reclamaciones (Código de Protección y Defensa del Consumidor). Empty = not shown yet. */
   legal: {
     businessName: '', // [Razón social]
@@ -24,15 +23,15 @@ export const SITE = {
 };
 
 /**
- * Shipping and returns: the same numbers feed the visible text (Cómo comprar, Cambios y devoluciones, FAQ)
- * and the structured data Google reads, so they can't disagree. Change a term here and it changes everywhere.
+ * Shipping and returns while the panel doesn't answer. The live numbers are in the panel, «Envíos y cambios»
+ * (src/lib/terminos.ts): pages and structured data must read them from there, not from here.
  */
 export const SHIPPING = {
   carrier: 'Shalom',
   minCost: 10, // S/, depends on the destination
   maxCost: 25,
   freeOver: 300, // S/: orders above this ship free
-  handlingDays: [1, 2] as const, // 24 a 48 horas hábiles
+  prepHours: [24, 48] as const, // working hours
   transitDays: [2, 3] as const, // 48 a 72 horas with the carrier
 };
 

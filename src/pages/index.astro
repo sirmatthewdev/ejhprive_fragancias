@@ -18,17 +18,18 @@ import Galeria from '../components/home/Galeria.astro';
 import Trazo from '../components/home/Trazo.astro';
 import Cierre from '../components/home/Cierre.astro';
 import Faq from '../components/ui/Faq.astro';
-import { visibleProducts } from '../lib/catalog';
+import { inStock, visibleProducts } from '../lib/catalog';
 import { cachePage, getCatalog, liveOf } from '../lib/cms';
 import { getHome, homeIsLive } from '../lib/home';
 import { cutoutOf } from '../lib/cutouts';
-import { itemList } from '../lib/seo';
+import { itemList, listUpTo } from '../lib/seo';
+import { getFacts } from '../lib/datos';
 
 export const prerender = false; // live prices, stock and home content from the CMS
 
 const [catalog, H] = await Promise.all([getCatalog(), getHome()]);
 cachePage(Astro.response, catalog && homeIsLive());
-const products = visibleProducts(catalog);
+const products = inStock(visibleProducts(catalog), catalog); // sold out = not listed
 const bySlug = (s: string) => products.find((p) => p.slug === s);
 // «Productos a mostrar» in the panel, else every visible product
 const picked = H.collection.slugs.map(bySlug).filter((p) => !!p);
@@ -42,10 +43,14 @@ const heroList = [...new Map([...chosen, ...fill].map((p) => [p!.slug, p!])).val
 // the house favourite: the one tagged «Más vendido» (panel tag wins), else the first in the hero
 const tagOf = (slug: string) => { const t = liveOf(catalog, slug).tag; return t === undefined ? bySlug(slug)?.tag : t; };
 const star = products.find((p) => /más vendido/i.test(tagOf(p.slug) ?? '')) ?? heroList[0] ?? products[0];
+// «Texto» of the cover: the panel's, or one that names the perfumes on it
+const { description, decantText } = await getFacts();
+const nombres = listUpTo(heroList.map((p) => p.name), 34);
+const lead = H.hero.lead || `${nombres ? `${nombres}, en` : 'En'} frasco de 100 ml${decantText ? ` o en ${decantText.toLowerCase()}` : ''} para descubrirlos en tu piel.`;
 const homeFaq = H.faqs.filter((f) => f.home);
 ---
-<Base overlay description="Perfumes árabes originales en Perú: Lattafa, Armaf, Afnan y Rasasi en frasco de 100 ml o decants de 3 y 5 ml. Envío a todo el país y asesoría por WhatsApp." jsonLd={[itemList(collection, Astro.site, 'Colección EJH PRIVÉ')]}>
-  <HeroVitrina content={H.hero} products={heroList.length ? heroList : products} catalog={catalog} />
+<Base overlay description={description} jsonLd={[itemList(collection, Astro.site, 'Colección EJH PRIVÉ')]}>
+  <HeroVitrina content={{ ...H.hero, lead }} products={heroList.length ? heroList : products} catalog={catalog} />
   <CatalogoHome content={H.collection} products={collection} catalog={catalog} />
   <Formatos formats={H.formats} decants={H.decants} setImage={H.cta.image} />
   <Redes />

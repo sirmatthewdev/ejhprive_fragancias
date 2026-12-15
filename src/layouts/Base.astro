@@ -11,6 +11,7 @@ import SearchDialog from '../components/SearchDialog.astro';
 import Tracking from '../components/Tracking.astro';
 import { SITE, waLink } from '../config/site';
 import { abs, canonicalUrl, siteGraph } from '../lib/seo';
+import { getFacts } from '../lib/datos';
 
 interface Props {
   /** short title: «X | EJH PRIVÉ» */
@@ -26,11 +27,12 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   noindex?: boolean;
 }
-const { title, description = SITE.description, image = '/media/og.jpg', imageAlt = SITE.name, ogType = 'website', overlay = false, jsonLd = [], noindex = false } = Astro.props;
+const facts = await getFacts();
+const { title, description = facts.description, image = '/media/og.jpg', imageAlt = SITE.name, ogType = 'website', overlay = false, jsonLd = [], noindex = false } = Astro.props;
 const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE.name}` : `${SITE.name} | Perfumes Árabes Originales y Decants en Perú`);
 const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
 const ogImage = abs(image, Astro.site);
-const graph = { '@context': 'https://schema.org', '@graph': [...siteGraph(Astro.site), ...jsonLd] };
+const graph = { '@context': 'https://schema.org', '@graph': [...siteGraph(Astro.site, facts.terms, facts.description), ...jsonLd] };
 ---
 <!doctype html>
 <html lang="es-PE">

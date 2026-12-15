@@ -3,23 +3,24 @@
  * «Del frasco a tu puerta»: a luminous trail (an original render, scripts/estela.mjs, in the EJH palette) that the
  * scroll climbs; a flag goes up at each step of an order and the card on the left switches to it. When there are
  * real testimonials (src/data/testimonios.ts) each card also carries one. Same facts as /como-comprar/
- * (src/config/site.ts → SHIPPING), so they can't disagree.
+ * (the panel's «Envíos y cambios»), so they can't disagree.
  */
 import { Image } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
 import estela from '../../assets/img/estela.webp';
-import { SHIPPING, waLink } from '../../config/site';
+import { waLink } from '../../config/site';
+import { getFacts } from '../../lib/datos';
 import { TESTIMONIOS } from '../../data/testimonios';
 import { products, productUrl } from '../../data/products';
 
-const S = SHIPPING;
+const S = (await getFacts()).terms;
 const STEPS = [
   { tag: 'Eliges', title: 'Elige tu perfume', text: 'Explora la colección y elige formato: decant de 3 ml, 5 ml o frasco de 100 ml.', accion: ['Ver la colección', '/productos/'] },
   { tag: 'Tu bolsa', title: 'Arma tu pedido', text: 'Combina frascos de 100 ml y decants de 3 y 5 ml en tu bolsa.', accion: ['Ver los decants', '/decants/'] },
   { tag: 'WhatsApp', title: 'Confirma por WhatsApp', text: 'Te confirmamos precio y costo de envío antes de que pagues.', accion: ['Escribirnos', waLink('Hola, quiero hacer un pedido en EJH PRIVÉ.')] },
   { tag: 'Pago', title: 'Paga como prefieras', text: 'Yape, Plin o transferencia bancaria. Te enviamos los datos por WhatsApp.', accion: ['Pagos y envíos', '/como-comprar/#pagos'] },
-  { tag: '24–48 h', title: 'Lo preparamos', text: 'En 24 a 48 horas hábiles. Los decants se fraccionan del frasco original, sellados y con lote.', accion: ['Cómo comprar', '/como-comprar/'] },
-  { tag: S.carrier, title: 'En camino', text: `Con ${S.carrier} en ${S.transitDays[0]} a ${S.transitDays[1]} días más, con número de seguimiento. Gratis en compras de más de S/ ${S.freeOver}.`, accion: ['Ver envíos', '/como-comprar/#pagos'] },
+  { tag: S.prepShort, title: 'Lo preparamos', text: `En ${S.prep}. Los decants se fraccionan del frasco original, sellados y con lote.`, accion: ['Cómo comprar', '/como-comprar/'] },
+  { tag: S.carrier, title: 'En camino', text: `Con ${S.carrier} en ${S.transit} más, con número de seguimiento.${S.freeOver ? ` Gratis en compras de más de S/ ${S.freeOver}.` : ''}`, accion: ['Ver envíos', '/como-comprar/#pagos'] },
   { tag: 'Tu firma', title: 'Recíbelo', text: 'Tu perfume llega protegido, listo para estrenar.', accion: ['Explorar la colección', '/productos/'] },
 ].map((s, i) => {
   const t = TESTIMONIOS[i];

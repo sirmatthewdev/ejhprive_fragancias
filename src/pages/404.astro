@@ -1,6 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getFacts } from '../lib/datos';
+import { cachePage, catalogIsLive } from '../lib/cms';
 import Icon from '../components/ui/Icon.astro';
+
+export const prerender = false; // menu, houses and terms come from the panel: a page built once would keep showing sold-out perfumes
+await getFacts();
+cachePage(Astro.response, catalogIsLive());
 ---
 <Base title="Página no encontrada" description="La página que buscas no existe o cambió de lugar." noindex>
   <section class="wrap flex min-h-[70vh] flex-col items-center justify-center gap-6 text-center">

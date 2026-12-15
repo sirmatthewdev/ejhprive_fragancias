@@ -4,7 +4,7 @@ import ProductCard from '../../components/ProductCard.astro';
 import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { GENDERS } from '../../data/products';
-import { visibleProducts, getFamilies } from '../../lib/catalog';
+import { hasStock, inStock, visibleProducts, getFamilies } from '../../lib/catalog';
 import { cachePage, getCatalog, liveOf } from '../../lib/cms';
 import { getHome } from '../../lib/home';
 import { allCategories, DECANTS_URL } from '../../lib/categories';
@@ -14,7 +14,8 @@ import { SITE } from '../../config/site';
 export const prerender = false; // live prices and stock from the CMS
 const catalog = await getCatalog();
 cachePage(Astro.response, catalog);
-const products = visibleProducts(catalog);
+const products = inStock(visibleProducts(catalog), catalog); // sold out = not listed; each format view lists only what it has
+const bottles = inStock(products, catalog, 'frasco').length;
 const families = (await getFamilies()).filter((f) => products.some((p) => p.family === f.id));
 // accent-free, lowercase text the client-side search matches against
 const searchText = (p: (typeof products)[number]) =>
@@ -22,7 +23,7 @@ const searchText = (p: (typeof products)[number]) =>
     .join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // crawlable links to every category worth a page of its own (the filters above only work in the browser)
-const categories = allCategories({ products, families, brands: (await getHome()).brandList }).filter((c) => c.indexable);
+const categories = allCategories({ products, families, brands: (await getHome()).brandList, catalog }).filter((c) => c.indexable && inStock(c.products, catalog).length);
 const description = `Perfumes árabes originales en Perú: ${listUpTo(products.map((p) => p.name), 60)}. Frascos de 100 ml y decants de 3 y 5 ml con envío a todo el país.`;
 
 const COUNT = ['Cero', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez', 'Once', 'Doce'][products.length] ?? String(products.length);
@@ -40,28 +41,28 @@ const seg = 'h-8 whitespace-nowrap rounded-full px-4 sm:h-10 sm:px-5 text-[13px]
 
   <section aria-label="Filtros y resultados" class="wrap pb-24" data-catalog>
     <!-- phones: two compact rows (formats, audience and families scroll sideways; search + sort); sm and up: one wrapping bar -->
-    <div data-toolbar class="sticky top-[72px] z-20 -mx-[clamp(16px,4vw,40px)] mb-8 transition-[top] duration-700 ease-[var(--ease-out-expo)] flex flex-col gap-2 border-b border-cream/10 bg-onyx px-[clamp(16px,4vw,40px)] py-2 shadow-[0_18px_30px_-20px_rgb(0_0_0/.8)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:py-3">
+    <div data-toolbar class="sticky top-(--bajo-topo) z-20 rounded-b-2xl -mx-[clamp(16px,4vw,40px)] mb-8 transition-[top] duration-700 ease-[var(--ease-out-expo)] flex flex-col gap-2 border-b border-cream/10 bg-onyx px-[clamp(16px,4vw,40px)] py-2 shadow-[0_18px_30px_-20px_rgb(0_0_0/.8)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:py-3">
       <div class="-mx-[clamp(16px,4vw,40px)] flex items-center gap-2 overflow-x-auto px-[clamp(16px,4vw,40px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(90deg,#000_82%,transparent)] sm:contents">
         <div role="group" aria-label="Formato" class="inline-flex shrink-0 rounded-full border border-cream/10 bg-graphite p-1">
           <button type="button" class={seg} data-format="frasco" aria-pressed="true">Frascos 100 ml</button>
           <button type="button" class={seg} data-format="decant" aria-pressed="false">Decants 3 · 5 ml</button>
         </div>
-        <label class="shrink-0 text-[13px] text-mist sm:order-last sm:ml-auto">
-          <span class="sr-only">Para quién</span>
-          <select data-gender class="h-9 rounded-full border border-cream/16 bg-graphite px-3 text-cream sm:h-10 sm:px-4">
-            <option value="">Hombre y mujer</option>
-            {GENDERS.map((g) => <option value={g.id}>{g.label}</option>)}
-          </select>
-        </label>
         <div role="group" aria-label="Familia olfativa" class="flex shrink-0 gap-2 sm:shrink sm:flex-wrap">
           <button type="button" class={chip} data-fam="Todas" aria-pressed="true">Todas</button>
           {families.map((f) => <button type="button" class={chip} data-fam={f.id} aria-pressed="false">{f.id}</button>)}
         </div>
       </div>
       <div class="flex w-full items-center gap-2 sm:order-last sm:w-auto sm:gap-3">
+        <label class="shrink-0 text-[13px] text-mist">
+          <span class="sr-only">Para quién</span>
+          <select data-gender class="h-9 rounded-full border border-cream/16 bg-graphite px-3 text-cream sm:h-10 sm:px-4">
+            <option value="">Para todos</option>
+            {GENDERS.map((g) => <option value={g.id}>{g.label}</option>)}
+          </select>
+        </label>
         <form role="search" class="relative min-w-0 flex-1 sm:flex-none" action="/productos/">
           <label for="cat-q" class="sr-only">Buscar fragancia</label>
-          <input id="cat-q" name="q" type="search" data-search maxlength="60" autocomplete="off" placeholder="Buscar: vainilla, Lattafa…"
+          <input id="cat-q" name="q" type="search" data-search maxlength="60" autocomplete="off" placeholder="Vainilla, Lattafa…"
             class="h-9 w-full rounded-full border border-cream/16 bg-graphite pl-10 pr-4 text-[13px] text-cream placeholder:text-mist focus:border-lilac focus:outline-none sm:h-10 sm:w-48" />
           <Icon name="search" size={16} class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mist" />
         </form>
@@ -77,16 +78,16 @@ const seg = 'h-8 whitespace-nowrap rounded-full px-4 sm:h-10 sm:px-5 text-[13px]
     </div>
 
     <div class="mb-6 flex flex-wrap items-center gap-3">
-      <p class="text-[13px] text-mist" aria-live="polite" data-count>{products.length} fragancias en frasco</p>
+      <p class="text-[13px] text-mist" aria-live="polite" data-count>{bottles} {bottles === 1 ? 'fragancia' : 'fragancias'} en frasco</p>
       <button type="button" hidden data-brand-clear class="chip gap-2 border border-lilac/40 bg-lilac/12 text-cream hover:bg-lilac/20">
         Marca: <span data-brand-label></span> <Icon name="close" size={12} stroke={2} /><span class="sr-only">Quitar filtro de marca</span>
       </button>
     </div>
 
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-6 gap-y-12" data-grid data-list="Catálogo">
-      {products.map((p, i) => ['frasco', 'decant'].map((v) => (
+      {products.map((p, i) => (['frasco', 'decant'] as const).filter((v) => hasStock(liveOf(catalog, p.slug), v)).map((v) => (
         <li data-item data-variant={v} data-family={p.family} data-name={p.name} data-brand={p.brand} data-gender={p.gender} data-order={i} data-search={searchText(p)} hidden={v === 'decant'}>
-          <ProductCard p={p} live={liveOf(catalog, p.slug)} variant={v as 'frasco' | 'decant'} priority={i === 0 && v === 'frasco'} headingLevel="h2" />
+          <ProductCard p={p} live={liveOf(catalog, p.slug)} variant={v} priority={i === 0 && v === 'frasco'} headingLevel="h2" />
         </li>
       )))}
     </ul>

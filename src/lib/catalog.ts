@@ -39,6 +39,27 @@ const fromPanel = (slug: string, d: Details): Product => ({
   meters: mergeMeters([], d), img: placeholder, decant: decantPhoto, related: [], panelRelated: d.related,
 });
 
+const houseKey = (b: string) => b.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toLowerCase();
+/**
+ * The brand is free text in the panel: «FRENCH AVENUE» and «French Avenue» are the same house and must not become two
+ * filters. The first spelling that is not all capitals wins; a house written only in capitals stays as it is.
+ */
+function oneSpelling(list: Product[]): Product[] {
+  const best = new Map<string, string>();
+  for (const { brand } of list) {
+    const k = houseKey(brand), had = best.get(k);
+    if (!had || (had === had.toUpperCase() && brand !== brand.toUpperCase())) best.set(k, brand.trim());
+  }
+  return list.map((p) => ({ ...p, brand: best.get(houseKey(p.brand))! }));
+}
+/** Houses with something to sell: in the order of the panel's «Marcas», then any other. */
+export function housesOf(products: Product[], brands: { name: string }[]): string[] {
+  const sells = new Set(products.map((p) => houseKey(p.brand)));
+  const out = new Map(brands.filter((b) => sells.has(houseKey(b.name))).map((b) => [houseKey(b.name), b.name]));
+  for (const { brand } of products) if (!out.has(houseKey(brand))) out.set(houseKey(brand), brand);
+  return [...out.values()];
+}
+
 /**
  * Every product, active or not, in display order: «Orden en el catálogo» from the panel first
  * (lowest first), then the rest as they come (code products, then panel-only ones).
@@ -46,7 +67,7 @@ const fromPanel = (slug: string, d: Details): Product => ({
 export function allProducts(cat: Map<string, Live> | null): Product[] {
   const known = new Set(builtIn.map((p) => p.slug));
   const extra = cat ? [...cat].filter(([slug, l]) => !known.has(slug) && l.details?.name).map(([slug, l]) => fromPanel(slug, l.details!)) : [];
-  const list = [...builtIn.map((p) => withDetails(p, cat?.get(p.slug)?.details)), ...extra];
+  const list = oneSpelling([...builtIn.map((p) => withDetails(p, cat?.get(p.slug)?.details)), ...extra]);
   const rank = (p: Product) => cat?.get(p.slug)?.order ?? Infinity;
   return list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(({ p }) => p);
 }
@@ -70,13 +91,24 @@ export const withName = (t: string, name: string) => t.replaceAll('{nombre}', na
 /** A sheet with its own text (description or notes): without it the page is not worth indexing. */
 export const hasContent = (p: Product) => !!p.desc || p.notes.top.length + p.notes.heart.length + p.notes.base.length > 0;
 
-/** Products visible in the shop. */
+/** Can it be bought now? In any format, or only as a bottle / as a decant. Unknown stock (panel down) counts as yes. */
+export const hasStock = (live: Live, as?: 'frasco' | 'decant') => {
+  const a = live.available, decant = a['3'] || a['5'];
+  return as === 'frasco' ? a['100'] : as === 'decant' ? decant : a['100'] || decant;
+};
+/**
+ * What the shop lists: a fragrance with no stock leaves the home, the catalogue, the menu, the search and the
+ * suggestions until it is back. Its own page stays up (shared links, Google) with the buy button saying «Sin stock».
+ */
+export const inStock = (list: Product[], cat: Map<string, Live> | null, as?: 'frasco' | 'decant') => list.filter((p) => hasStock(liveOf(cat, p.slug), as));
+
+/** Products visible in the shop, with or without stock: the ones that have a page. For lists use `inStock`. */
 export const visibleProducts = (cat: Map<string, Live> | null) => allProducts(cat).filter((p) => liveOf(cat, p.slug).active);
 
-/** Same as visibleProducts, fetching the catalogue (30 s cache). */
+/** What can be bought now, fetching the catalogue (30 s cache). */
 export async function getProducts() {
   const catalog = await getCatalog();
-  return { catalog, products: visibleProducts(catalog) };
+  return { catalog, products: inStock(visibleProducts(catalog), catalog) };
 }
 
 /** Up to three suggestions: the hand-picked ones, else same family, then same audience. */

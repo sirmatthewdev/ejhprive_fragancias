@@ -1,9 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { getFacts } from '../lib/datos';
+import { cachePage, catalogIsLive } from '../lib/cms';
 import Icon from '../components/ui/Icon.astro';
 import about from '../assets/img/about-wide.jpg';
-import { ABOUT } from '../data/about';
+import { aboutOf } from '../data/about';
+
+export const prerender = false; // menu, houses and terms come from the panel: a page built once would keep showing sold-out perfumes
+const facts = await getFacts();
+cachePage(Astro.response, catalogIsLive());
+const ABOUT = aboutOf(facts);
 
 const pillars = [
   { n: '01', title: 'Curaduría', text: 'Pocas fragancias, todas elegidas por su carácter y su rendimiento.' },

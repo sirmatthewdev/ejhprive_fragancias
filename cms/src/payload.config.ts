@@ -17,6 +17,7 @@ import { Complaints } from './collections/Complaints'
 import { Families } from './collections/Families'
 import { ProductPage } from './globals/ProductPage'
 import { Home } from './globals/Home'
+import { Shipping } from './globals/Shipping'
 import { Brands } from './collections/Brands'
 import { Faqs } from './collections/Faqs'
 import { seed } from './seedData'
@@ -34,6 +35,8 @@ const need = (name: string): string => {
 const storeUrl = need('STORE_URL')
 const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || need('DATABASE_URL')
 const usePostgres = dbUrl.startsWith('postgres')
+// Vercel's Preview deployments use the live database: only the published panel may change its structure
+const isPreview = process.env.VERCEL_ENV === 'preview'
 // public URL where the team opens the panel: the shop's domain (it proxies /admin), or this project's URL locally
 const cmsUrl = need('CMS_URL')
 // this deployment's own address, so the panel also works when opened directly
@@ -57,7 +60,7 @@ export default buildConfig({
   },
   i18n: { supportedLanguages: { es }, fallbackLanguage: 'es' },
   collections: [Orders, Products, Families, Brands, Faqs, InventoryMovements, Complaints, Users, Media],
-  globals: [Home, ProductPage],
+  globals: [Home, ProductPage, Shipping],
   routes: { api: '/cms-api' },
   cors: origins,
   csrf: origins,
@@ -68,7 +71,7 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   // Postgres (Neon via Vercel) in production, SQLite file for local work
   db: usePostgres
-    ? postgresAdapter({ pool: { connectionString: dbUrl }, prodMigrations: migrations, push: false }) // schema changes only through migrations, even from local scripts
+    ? postgresAdapter({ pool: { connectionString: dbUrl }, prodMigrations: isPreview ? undefined : migrations, push: false }) // schema changes only through migrations, even from local scripts
     : sqliteAdapter({ client: { url: dbUrl } }),
   sharp,
   // uploads go to Vercel Blob when its token exists (the serverless filesystem is read-only)

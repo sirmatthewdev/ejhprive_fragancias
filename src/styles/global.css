@@ -203,5 +203,5 @@ html.bloqueado { overflow: hidden; }
 /* native search clear button doesn't match the palette; Esc / the reset button cover it */
 input[type='search']::-webkit-search-cancel-button { appearance: none; }
 
-/* the catalog toolbar follows the header: when the header slides away, the toolbar takes its place */
-body:has([data-header][data-hidden]) [data-toolbar] { top: 0; }
+/* where the floating header ends (10px margin + 74px bar) plus a little air: sticky filter bars stop here, never under it */
+:root { --bajo-topo: 92px; }

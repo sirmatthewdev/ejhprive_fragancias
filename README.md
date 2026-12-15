@@ -110,7 +110,7 @@ navegador → ejhprive-fragancias.vercel.app (tienda, Astro)
 
 - El panel es el proyecto de Vercel **`ejhprive-cms`** (carpeta `cms/`). La tienda reenvía solo esos tres prefijos (`src/lib/cmsProxy.ts`), así que sus páginas y su `/api` no se tocan. La API del panel vive en `/cms-api` y sus archivos en `/cms-assets` justamente para no chocar con la tienda.
 - La sesión es una cookie `payload-token` **HttpOnly**, **Secure** en producción y **SameSite=Lax**, del dominio de la tienda. Contraseñas con hash (PBKDF2 de Payload). Tras 5 intentos fallidos la cuenta se bloquea 15 minutos. Los permisos se validan en el servidor (`cms/src/access.ts`).
-- **Base de datos:** Postgres en Neon. Las migraciones (`cms/src/migrations`) se aplican solas al arrancar en producción (`prodMigrations`); son aditivas. En local, sin `DATABASE_URL` de Postgres, se usa SQLite (`cms/ejh.db`).
+- **Base de datos:** Postgres en Neon. Las migraciones (`cms/src/migrations`) se aplican solas al arrancar en producción (`prodMigrations`); son aditivas. Los despliegues de prueba (Preview) usan la misma base y **no** las aplican: el cambio llega al publicar en `main`. Para crear una, usa un Postgres desechable y un `BLOB_READ_WRITE_TOKEN` simulado (sin él, la migración borra la columna `_objectkey` de las fotos). En local, sin `DATABASE_URL` de Postgres, se usa SQLite (`cms/ejh.db`).
 - **Primer arranque:** se crean las 6 fragancias (S/ 139, Hawas Ice S/ 159, stock 0) y el usuario técnico «Tienda (API)» con `SEED_API_KEY`. **Los administradores no se crean solos.**
 
 ### Crear las cuentas de administración (una vez por persona)

@@ -1,8 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getFacts } from '../lib/datos';
+import { cachePage, catalogIsLive } from '../lib/cms';
 import BrandIcon from '../components/ui/BrandIcon.astro';
 import Icon from '../components/ui/Icon.astro';
 import { SITE, SOCIALS, waLink } from '../config/site';
+
+export const prerender = false; // menu, houses and terms come from the panel: a page built once would keep showing sold-out perfumes
+await getFacts();
+cachePage(Astro.response, catalogIsLive());
 
 const channels = [
   { brand: 'whatsapp', title: 'WhatsApp', text: SITE.whatsappDisplay, href: waLink() },
