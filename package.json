@@ -25,9 +25,13 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "simple-icons": "^16.35.0",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "three": "^0.187.0"
   },
   "overrides": {
     "path-to-regexp": "6.3.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0"
   }
 }

@@ -10,13 +10,15 @@ interface Props {
   sizes?: string;
   height?: number;
   loading?: 'lazy' | 'eager';
+  /** webp quality for built-in photos (default 72: these sit under shades and gradients) */
+  quality?: number;
   class?: string;
   'class:list'?: unknown;
 }
-const { src, alt, widths, sizes, height, loading, class: cls } = Astro.props;
+const { src, alt, widths, sizes, height, loading, quality = 72, class: cls } = Astro.props;
 ---
 {typeof src === 'string'
   ? <img src={src} alt={alt} sizes={sizes} loading={loading ?? 'lazy'} decoding="async" class={cls} />
   : height
-    ? <Image src={src} alt={alt} height={height} loading={loading} class={cls} />
-    : <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={loading} class={cls} />}
+    ? <Image src={src} alt={alt} height={height} loading={loading} quality={quality} format="webp" class={cls} />
+    : <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={loading} quality={quality} format="webp" class={cls} />}

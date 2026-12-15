@@ -33,7 +33,7 @@ const suggestions = ['Vainilla', 'Café', 'Fresca', 'Lattafa', 'Decants'];
   </form>
   <div class="max-h-[60vh] overflow-y-auto p-3" data-lenis-prevent>
     <div class="flex flex-wrap gap-2 p-2" data-search-suggest>
-      <span class="w-full text-[11px] font-bold uppercase tracking-[0.18em] text-mist">Sugerencias</span>
+      <span class="w-full text-[12.5px] font-medium text-mist">Sugerencias</span>
       {suggestions.map((s) => <button type="button" class="chip border border-cream/15 text-sand hover:border-cream/40 hover:text-cream" data-suggest={s}>{s}</button>)}
     </div>
     <ul class="flex flex-col" role="listbox" aria-label="Resultados" data-search-results></ul>
@@ -73,7 +73,7 @@ const suggestions = ['Vainilla', 'Café', 'Fresca', 'Lattafa', 'Decants'];
           <a href="${esc(i.href)}${isDecant ? '?formato=5' : ''}" class="flex items-center gap-4 rounded-xl p-2.5 transition-colors hover:bg-cream/5 aria-selected:bg-cream/5" data-hit>
             <img src="${esc(i.img)}" alt="" width="48" height="60" class="h-[60px] w-12 shrink-0 rounded-lg object-cover" />
             <span class="flex min-w-0 flex-col">
-              <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-lilac">${esc(i.brand)}</span>
+              <span class="text-[12.5px] font-medium text-lilac">${esc(i.brand)}</span>
               <span class="font-serif text-xl leading-tight">${esc(i.name)}${isDecant ? ' · decant' : ''}</span>
               <span class="truncate text-xs text-mist">${esc(i.accord)}</span>
             </span>

@@ -1,0 +1,66 @@
+---
+/** «Quiénes somos» on the home: photo + story, four true figures that count up, and the WhatsApp call. */
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+// a hand holding a bottle, in black and white
+import about from '../../assets/img/frase-perfume.jpg';
+import { ABOUT } from '../../data/about';
+import type { HomeContent } from '../../lib/home';
+import { waLink } from '../../config/site';
+
+interface Props { cta: HomeContent['cta'] }
+const { cta } = Astro.props;
+---
+<section id="nosotros" class="cubre on-cream surface-cream text-plum" aria-labelledby="h-historia" data-historia>
+  <div class="wrap max-w-[1180px] py-[clamp(88px,11vw,150px)]">
+    <div class="grid items-start gap-[clamp(32px,5vw,72px)] lg:grid-cols-[.9fr_1.1fr]">
+      <figure class="relative aspect-[4/5] overflow-hidden rounded-[22px] lg:sticky lg:top-24" data-clip>
+        <div class="absolute inset-x-0 -inset-y-[6%]" data-parallax="8">
+          <Image src={about} alt="Una mano sostiene un frasco de perfume" widths={[500]} sizes="(min-width: 1024px) 40vw, 92vw" quality={72} format="webp" class="size-full object-cover object-[40%_50%]" />
+        </div>
+      </figure>
+      <div class="flex flex-col gap-5">
+        <p class="kicker" data-reveal-self>Quiénes somos</p>
+        <h2 id="h-historia" class="font-serif text-[clamp(2.1rem,3.8vw,3.4rem)] leading-[.98] tracking-[-0.01em]" data-split>{ABOUT.title} <em class="text-violet">{ABOUT.titleAccent}</em></h2>
+        <div class="flex max-w-[36rem] flex-col gap-4 text-[15px] leading-[1.75] text-[#4A3F52]" data-reveal>
+          <p class="font-serif text-[1.35rem] leading-snug text-plum">{ABOUT.intro}</p>
+          {ABOUT.paragraphs.map((t) => <p>{t}</p>)}
+        </div>
+        <p class="font-[family-name:var(--font-marca)] text-[26px] text-violet" data-reveal-self>EJH PRIVÉ</p>
+      </div>
+    </div>
+
+    <ul class="mt-[clamp(48px,7vw,96px)] grid grid-cols-2 gap-x-6 gap-y-8 border-t border-plum/15 pt-8 lg:grid-cols-4" data-h-figs>
+      {ABOUT.figures.map((f) => (
+        <li class="flex flex-col gap-1.5">
+          <p class="font-serif text-[clamp(2rem,3.4vw,2.8rem)] leading-none">{f.prefix}<span class="tabular-nums" data-h-conta={f.n}>{f.n}</span>{f.suffix}</p>
+          <p class="max-w-[20ch] text-[12px] text-dust">{f.text}</p>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mt-[clamp(48px,6vw,80px)] flex flex-wrap items-center justify-between gap-6">
+      <h3 class="font-serif text-[clamp(1.8rem,3vw,2.6rem)] leading-tight">{cta.title}</h3>
+      <a href={waLink(cta.whatsappMessage)} target="_blank" rel="noopener" class="btn btn-plum btn-fill" data-magnetic><Icon name="chat" size={16} /> {cta.primary}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, onScene, reduced, ScrollTrigger } from '../../lib/motion';
+
+  onScene('historia', () => {
+    const root = document.querySelector<HTMLElement>('[data-historia]');
+    if (!root || reduced()) return;
+    root.querySelectorAll<HTMLElement>('[data-h-conta]').forEach((el) => {
+      const to = Number(el.dataset.hConta), o = { v: 0 };
+      el.textContent = '0';
+      ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true,
+        onEnter: () => gsap.to(o, { v: to, duration: 1.7, ease: 'ejh-out', overwrite: true, onUpdate: () => (el.textContent = String(Math.round(o.v))) }) });
+    });
+    const figs = root.querySelector<HTMLElement>('[data-h-figs]')!;
+    gsap.set(figs.children, { y: 70, autoAlpha: 0 });
+    ScrollTrigger.create({ trigger: figs, start: 'top 85%', once: true,
+      onEnter: () => gsap.to(figs.children, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'ejh-out', stagger: 0.08, clearProps: 'transform,opacity,visibility' }) });
+  });
+</script>

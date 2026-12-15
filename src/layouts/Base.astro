@@ -42,10 +42,10 @@ const graph = { '@context': 'https://schema.org', '@graph': [...siteGraph(Astro.
     {!noindex && <link rel="canonical" href={canonical} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content="#0B0A0D" />
-    <!-- Cormorant Garamond (display) + Manrope (text), self-hosted (astro.config.mjs → fonts) -->
+    <!-- Satoshi (titles + text) + Bodoni Moda (wordmark, italic accents), self-hosted (astro.config.mjs → fonts) -->
     <!-- preloaded only where the first screen is text (home): elsewhere they would compete with the product photo -->
-    <Font cssVariable="--font-cormorant" preload={overlay && [{ style: 'normal' }]} />
-    <Font cssVariable="--font-manrope" preload={overlay} />
+    <Font cssVariable="--font-satoshi" preload={overlay} />
+    <Font cssVariable="--font-bodoni" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

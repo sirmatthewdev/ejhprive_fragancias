@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { $cart, addToCart, discount, fetchStock, fmtLabel, hydrateCart, money } from '../../lib/cart';
 import { ML, remaining, type Stock } from '../../lib/stock';
 import { trackAddToCart, trackViewItem } from '../../lib/track';
@@ -58,8 +58,11 @@ export default function ProductBuy({ slug, name, brand, href, images, prices: in
     document.addEventListener('ejh:pick-format', pick);
     return () => document.removeEventListener('ejh:pick-format', pick);
   }, []);
+  // the gallery follows the visitor's choice, not the preselected format: the page opens on the perfume itself
+  const opened = useRef(false);
   useEffect(() => {
-    document.dispatchEvent(new CustomEvent('ejh:format', { detail: fmt }));
+    if (opened.current) document.dispatchEvent(new CustomEvent('ejh:format', { detail: fmt }));
+    opened.current = true;
     const bar = document.querySelector('[data-sticky-label]');
     if (bar) bar.textContent = `${name} · ${fmtLabel(fmt)}`;
   }, [fmt]);

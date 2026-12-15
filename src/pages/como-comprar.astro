@@ -1,60 +1,126 @@
 ---
+/**
+ * Cómo comprar: the whole order in one page. Every number comes from src/config/site.ts (SHIPPING, RETURNS,
+ * SITE.dispatch), the same source as the home trail («Del frasco a tu puerta») and the FAQ, so they can't disagree.
+ */
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Faq from '../components/ui/Faq.astro';
 import Icon from '../components/ui/Icon.astro';
+import BrandIcon from '../components/ui/BrandIcon.astro';
 import PaymentBadges from '../components/ui/PaymentBadges.astro';
 import { faqJsonLd } from '../data/faq';
 import { getHome, homeIsLive } from '../lib/home';
 import { cachePage } from '../lib/cms';
-import { SHIPPING } from '../config/site';
+import { CUT, cutoutOf } from '../lib/cutouts';
+import { RETURNS, SHIPPING, SITE, waLink } from '../config/site';
 
 export const prerender = false; // questions come from the panel
 const FAQ = (await getHome()).faqs;
 cachePage(Astro.response, homeIsLive());
 
-const steps = [
-  { n: '01', title: 'Elige tu perfume', text: 'Explora la colección y elige formato: decant de 3 ml, 5 ml o frasco de 100 ml.' },
-  { n: '02', title: 'Confirma y paga', text: 'Agrégalo a tu bolsa y finaliza por WhatsApp. Pagas con Yape, Plin, tarjeta o en cuotas con Powerpay.' },
-  { n: '03', title: 'Recíbelo', text: `Lo preparamos en 24 a 48 horas hábiles y te llega con ${SHIPPING.carrier} en ${SHIPPING.transitDays[0]} a ${SHIPPING.transitDays[1]} días más, con seguimiento.` },
+const S = SHIPPING;
+const hecho = [
+  { valor: '24–48 h', texto: 'hábiles para preparar tu pedido' },
+  { valor: `${S.transitDays[0]}–${S.transitDays[1]} días`, texto: `con ${S.carrier}, con seguimiento` },
+  { valor: `S/ ${S.minCost}–${S.maxCost}`, texto: 'de envío, según el destino' },
+  { valor: 'Gratis', texto: `en compras de más de S/ ${S.freeOver}` },
 ];
-const pay = [
-  { icon: 'bag', title: 'Tarjeta', text: 'Crédito o débito mediante enlace de pago seguro.' },
-  { icon: 'cash', title: 'Yape y Plin', text: 'Paga al instante desde tu celular; te enviamos el número por WhatsApp.' },
-  { icon: 'chat', title: 'Cuotas con Powerpay', text: 'Divide tu compra en cuotas. Te enviamos el enlace de pago por WhatsApp.' },
-  { icon: 'truck', title: 'Envío', text: `Con ${SHIPPING.carrier} a todo el Perú, con número de seguimiento. Cuesta entre S/ ${SHIPPING.minCost} y S/ ${SHIPPING.maxCost} según el destino, y es gratis en compras de más de S/ ${SHIPPING.freeOver}.` },
-  { icon: 'shield', title: 'Embalaje', text: 'Protegido, con los decants sellados e identificados.' },
+const pasos = [
+  { icon: 'drop', titulo: 'Elige tu perfume', texto: 'Explora la colección y elige el formato: decant de 3 ml o 5 ml para probarlo, o el frasco de 100 ml.', nota: '3 ml · 5 ml · 100 ml' },
+  { icon: 'bag', titulo: 'Arma tu bolsa', texto: 'Combina frascos y decants en un mismo pedido. Desde la bolsa lo envías a WhatsApp con un toque.', nota: 'Frascos y decants juntos' },
+  { icon: 'chat', titulo: 'Confirma por WhatsApp', texto: 'Te confirmamos el precio y el costo de envío a tu ciudad antes de que pagues. Si tienes dudas sobre un aroma, pregúntanos.', nota: 'Todavía no pagas nada' },
+  { icon: 'cash', titulo: 'Paga como prefieras', texto: 'Con Yape, Plin o transferencia bancaria. Te enviamos los datos por WhatsApp y nos mandas la constancia.', nota: 'pago' },
+  { icon: 'truck', titulo: 'Lo preparamos y te llega', texto: `En ${SITE.dispatch} lo dejamos listo: los decants se fraccionan del frasco original, sellados y con lote. Luego viaja con ${S.carrier} en ${S.transitDays[0]} a ${S.transitDays[1]} días.`, nota: 'Con número de seguimiento' },
 ] as const;
+const condiciones = [
+  { t: 'Costo de envío', d: `De S/ ${S.minCost} a S/ ${S.maxCost}, según el destino. Te lo confirmamos antes de pagar.` },
+  { t: 'Envío gratis', d: `En compras de más de S/ ${S.freeOver}.` },
+  { t: 'Cobertura', d: `Todo el Perú, con ${S.carrier} y número de seguimiento.` },
+  { t: 'Tiempos', d: `${SITE.dispatch} de preparación y ${S.transitDays[0]} a ${S.transitDays[1]} días de tránsito.` },
+  { t: 'Embalaje', d: 'Protegido, con los decants sellados e identificados.' },
+  { t: 'Cambios', d: `Frascos sellados en su empaque original, dentro de ${RETURNS.days} días.`, href: RETURNS.path },
+];
+
+// three bottles fanned behind the title (the same cut-outs as the hero)
+const trio = await Promise.all(['khamrah', '9-pm', 'yara-pink'].map(async (s) => {
+  const c = cutoutOf(s);
+  return c ? (await getImage({ src: c, width: CUT.width(c), format: CUT.format, quality: CUT.quality })).src : '';
+}));
+const wa = waLink('Hola, quiero hacer un pedido en EJH PRIVÉ.');
 ---
-<Base title="Cómo Comprar Perfumes Online en Perú" description="Comprar en EJH PRIVÉ: elige tu perfume, confirma por WhatsApp y recíbelo en 24 a 48 horas hábiles. Pagos con Yape, Plin, tarjeta o cuotas con Powerpay." jsonLd={[faqJsonLd(FAQ)]}>
-  <section aria-labelledby="h-how" class="wrap flex flex-col gap-4 pb-10 pt-12">
-    <p class="kicker" data-reveal-self>Cómo comprar</p>
-    <h1 id="h-how" class="display" data-split="load">Tres pasos, <em class="text-gold">sin vueltas.</em></h1>
+<Base title="Cómo Comprar Perfumes Online en Perú" description="Comprar en EJH PRIVÉ: elige tu perfume, confirma por WhatsApp y recíbelo en todo el Perú. Preparación en 24 a 48 horas hábiles y pagos con Yape, Plin o transferencia." jsonLd={[faqJsonLd(FAQ)]}>
+  <!-- intro: title, the two ways forward, and three bottles on a glow -->
+  <section aria-labelledby="h-how" class="cc-intro relative overflow-hidden">
+    <div class="wrap relative grid items-center gap-10 pb-10 pt-12 lg:grid-cols-[1.1fr_.9fr] lg:pb-16 lg:pt-16">
+      <div class="relative z-10 flex flex-col gap-5">
+        <p class="kicker" data-reveal-self>Cómo comprar</p>
+        <h1 id="h-how" class="display max-w-[11ch]" data-split="load">Del frasco <em class="text-gold">a tu puerta.</em></h1>
+        <p class="max-w-[34rem] text-[17px] leading-relaxed text-sand" data-reveal-self="0.15">Eliges tu perfume, lo confirmas por WhatsApp, pagas como prefieras y te llega a cualquier punto del Perú.</p>
+        <div class="mt-2 flex flex-wrap gap-3" data-reveal-self="0.25">
+          <a href="/productos/" class="btn btn-cream h-12 px-6 text-[14px]">Ver la colección <Icon name="arrow" size={14} /></a>
+          <a href={wa} target="_blank" rel="noopener" class="btn btn-ghost h-12 gap-2 px-6 text-[14px]"><BrandIcon name="whatsapp" size={17} /> Escríbenos</a>
+        </div>
+      </div>
+      <div class="cc-trio" aria-hidden="true">
+        {trio.map((src, i) => src && <img src={src} alt="" class={`cc-trio__f cc-trio__f--${i}`} loading={i === 1 ? 'eager' : 'lazy'} decoding="async" />)}
+      </div>
+    </div>
+
+    <!-- the four numbers people ask first -->
+    <div class="wrap relative z-10 pb-[clamp(56px,7vw,96px)]">
+      <ul class="grid grid-cols-2 overflow-hidden rounded-[22px] border border-cream/10 bg-cream/[.03] lg:grid-cols-4" data-reveal>
+        {hecho.map((h) => (
+          <li class="cc-hecho flex flex-col gap-1.5 p-5 md:p-7">
+            <strong class="font-serif text-[clamp(1.7rem,3vw,2.5rem)] font-medium leading-none tracking-[-0.03em] text-cream">{h.valor}</strong>
+            <span class="text-[13px] leading-snug text-mist">{h.texto}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
-  <section aria-label="Pasos" class="wrap pb-[clamp(64px,8vw,104px)]">
-    <ol class="grid gap-4 md:grid-cols-3" data-reveal>
-      {steps.map((s) => (
-        <li class="flex flex-col gap-4 rounded-[22px] border border-cream/8 bg-graphite p-7 transition-[transform,border-color] duration-700 hover:-translate-y-1 hover:border-lilac/45">
-          <span class="font-serif text-6xl leading-none text-lilac">{s.n}</span>
-          <h2 class="text-3xl">{s.title}</h2>
-          <p class="leading-relaxed text-sand">{s.text}</p>
+  <!-- the steps: sticky title on the left, a line that fills as you read on the right -->
+  <section aria-labelledby="h-pasos" class="wrap grid gap-10 pb-[clamp(72px,9vw,128px)] lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
+    <div class="flex flex-col gap-4 lg:sticky lg:top-32 lg:self-start">
+      <p class="kicker">Paso a paso</p>
+      <h2 id="h-pasos" class="h-section" data-split>Cinco pasos, <em class="text-gold">sin vueltas.</em></h2>
+      <p class="max-w-[26rem] leading-relaxed text-sand">Todo se coordina por WhatsApp con una persona real, desde la primera pregunta hasta que tu pedido sale.</p>
+    </div>
+    <ol class="cc-pasos relative flex flex-col">
+      {pasos.map((p, i) => (
+        <li class="cc-paso relative grid grid-cols-[52px_1fr] gap-x-5 pb-12 last:pb-0 md:grid-cols-[64px_1fr] md:gap-x-7">
+          <span class="cc-paso__marca grid size-[52px] place-items-center rounded-full border border-cream/15 bg-graphite text-lilac md:size-16"><Icon name={p.icon} size={22} /></span>
+          <div class="flex flex-col gap-3 pt-1 md:pt-3">
+            <p class="text-[12px] font-medium tabular-nums text-mist">Paso {String(i + 1).padStart(2, '0')}</p>
+            <h3 class="font-serif text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.05] tracking-[-0.02em]">{p.titulo}</h3>
+            <p class="max-w-[36rem] leading-relaxed text-sand">{p.texto}</p>
+            {p.nota === 'pago'
+              ? <PaymentBadges class="mt-1" />
+              : <span class="mt-1 inline-flex self-start rounded-full border border-lilac/25 bg-lilac/10 px-3 py-1 text-[12px] font-medium text-lilac">{p.nota}</span>}
+          </div>
         </li>
       ))}
     </ol>
   </section>
 
+  <!-- the conditions, as a list you can scan -->
   <section id="pagos" aria-labelledby="h-pay" class="on-cream surface-cream py-[clamp(64px,8vw,112px)] text-plum">
-    <div class="wrap grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <div class="wrap grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
       <div class="flex flex-col gap-4">
-        <h2 id="h-pay" class="h-section" data-split>Pagos y envíos</h2>
-        <p class="leading-relaxed text-[#4A3F52]">Te confirmamos precio y costo de envío antes de que pagues.</p>
+        <p class="kicker !text-violet">Pagos y envíos</p>
+        <h2 id="h-pay" class="h-section" data-split>Claro desde el principio.</h2>
+        <p class="max-w-[26rem] leading-relaxed text-[#4A3F52]">Sabes cuánto pagas, cuándo sale y cuándo llega antes de confirmar.</p>
         <PaymentBadges class="mt-2" />
       </div>
-      <ul class="grid gap-3 sm:grid-cols-2" data-reveal>
-        {pay.map((p) => (
-          <li class="flex flex-col gap-2 rounded-2xl bg-cream-2 p-6 sm:[&:last-child:nth-child(odd)]:col-span-2"><Icon name={p.icon} size={20} class="text-violet" /><strong class="mt-2 font-semibold">{p.title}</strong><span class="text-sm leading-relaxed text-[#4A3F52]">{p.text}</span></li>
+      <dl class="grid border-t border-plum/12" data-reveal>
+        {condiciones.map((c) => (
+          <div class="grid gap-1 border-b border-plum/12 py-5 sm:grid-cols-[11rem_1fr] sm:gap-6">
+            <dt class="font-semibold">{c.t}</dt>
+            <dd class="leading-relaxed text-[#4A3F52]">{c.d}{c.href && <> <a href={c.href} class="link-u whitespace-nowrap font-medium text-violet">Ver la política <Icon name="arrow" size={11} class="inline" /></a></>}</dd>
+          </div>
         ))}
-      </ul>
+      </dl>
     </div>
   </section>
 
@@ -62,4 +128,52 @@ const pay = [
     <h2 id="h-faq" class="h-section mb-8" data-split>Preguntas frecuentes</h2>
     <Faq items={FAQ} />
   </section>
+
+  <!-- last word: a person on the other side -->
+  <section aria-labelledby="h-ayuda" class="wrap pb-[clamp(72px,9vw,128px)]">
+    <div class="cc-ayuda relative flex flex-col items-start gap-5 overflow-hidden rounded-[28px] border border-cream/10 p-8 md:flex-row md:items-center md:justify-between md:p-12">
+      <div class="relative flex flex-col gap-3">
+        <h2 id="h-ayuda" class="font-serif text-[clamp(1.8rem,3.4vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">¿No sabes cuál elegir?</h2>
+        <p class="max-w-[30rem] leading-relaxed text-sand">Cuéntanos qué perfumes te gustan y te recomendamos por WhatsApp. O empieza con decants de 3 ml para probarlos en tu piel.</p>
+      </div>
+      <div class="relative flex flex-wrap gap-3">
+        <a href={wa} target="_blank" rel="noopener" class="btn btn-cream h-12 gap-2 px-6 text-[14px]"><BrandIcon name="whatsapp" size={17} /> {SITE.whatsappDisplay}</a>
+        <a href="/decants/" class="btn btn-ghost h-12 px-6 text-[14px]">Ver decants <Icon name="arrow" size={14} /></a>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .cc-intro { background: radial-gradient(55% 70% at 78% 40%, rgb(91 58 142 / .28), transparent 70%), linear-gradient(180deg, #170e1d, #0b0a0d 85%); }
+  .cc-trio { position: relative; height: clamp(300px, 40vw, 500px); }
+  .cc-trio::before { content: ''; position: absolute; inset: 12% 14% 4%; border-radius: 50%; background: radial-gradient(closest-side, rgb(201 182 228 / .3), transparent); }
+  .cc-trio::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: 3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .65), transparent); }
+  .cc-trio__f { position: absolute; bottom: 5%; height: 70%; width: auto; left: 50%; z-index: 1; filter: drop-shadow(0 24px 28px rgb(0 0 0 / .5)); }
+  .cc-trio__f--0 { transform: translateX(-132%) rotate(-8deg); height: 58%; }
+  .cc-trio__f--1 { transform: translateX(-50%); height: 78%; z-index: 2; }
+  .cc-trio__f--2 { transform: translateX(34%) rotate(8deg); height: 58%; }
+  .cc-hecho + .cc-hecho { border-left: 1px solid rgb(241 232 216 / .1); }
+  @media (max-width: 1023px) {
+    .cc-hecho:nth-child(3) { border-left: 0; }
+    .cc-hecho:nth-child(n + 3) { border-top: 1px solid rgb(241 232 216 / .1); }
+    .cc-trio { height: 280px; margin: -8px 0 8px; }
+  }
+
+  /* the rail between the step markers, and a lit part that grows as the list scrolls through the screen */
+  .cc-pasos::before, .cc-pasos::after { content: ''; position: absolute; left: 25.5px; top: 26px; bottom: 26px; width: 1px; }
+  .cc-pasos::before { background: rgb(241 232 216 / .12); }
+  .cc-pasos::after { background: linear-gradient(var(--color-lilac), var(--color-gold)); transform-origin: top; }
+  @media (min-width: 768px) { .cc-pasos::before, .cc-pasos::after { left: 31.5px; top: 32px; bottom: 32px; } }
+  .cc-paso__marca { position: relative; z-index: 1; transition: border-color .5s, color .5s, background-color .5s; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cc-pasos::after { animation: cc-linha linear both; animation-timeline: view(); animation-range: cover 40svh cover calc(100% - 60svh); }
+      .cc-paso__marca { animation: cc-marca linear both; animation-timeline: view(); animation-range: cover 38svh cover 44svh; }
+    }
+  }
+  @keyframes cc-linha { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes cc-marca { from { border-color: rgb(241 232 216 / .15); color: var(--color-mist); } to { border-color: rgb(201 182 228 / .6); color: var(--color-cream); background-color: rgb(91 58 142 / .35); } }
+
+  .cc-ayuda { background: radial-gradient(60% 120% at 100% 0%, rgb(91 58 142 / .35), transparent 70%), var(--color-graphite); }
+</style>

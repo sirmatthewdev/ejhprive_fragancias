@@ -31,8 +31,9 @@ export default defineConfig({
   // downloaded at build time and served from the shop's own domain: no render-blocking request to Google Fonts,
   // and fallbacks with the same metrics so the text doesn't jump when they load
   fonts: [
-    { provider: fontProviders.google(), name: 'Cormorant Garamond', cssVariable: '--font-cormorant', weights: [500, 600], styles: ['normal', 'italic'], subsets: ['latin'], fallbacks: ['Georgia', 'serif'] },
-    { provider: fontProviders.google(), name: 'Manrope', cssVariable: '--font-manrope', weights: ['400 800'], styles: ['normal'], subsets: ['latin'], fallbacks: ['Arial', 'sans-serif'] },
+    // Satoshi (Fontshare, free licence) for titles and text, Bodoni Moda (OFL) for the wordmark and italic accents
+    { provider: fontProviders.fontshare(), name: 'Satoshi', cssVariable: '--font-satoshi', weights: [400, 500, 700, 900], styles: ['normal'], fallbacks: ['Arial', 'sans-serif'] },
+    { provider: fontProviders.google(), name: 'Bodoni Moda', cssVariable: '--font-bodoni', weights: ['400 700'], styles: ['normal', 'italic'], subsets: ['latin'], fallbacks: ['Georgia', 'serif'] },
   ],
 
   vite: {

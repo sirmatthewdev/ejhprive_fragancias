@@ -1,0 +1,66 @@
+---
+/**
+ * «Elige cómo descubrirlo»: the four ways to buy (bottle, two decant sizes, the set) as dark photo
+ * cards with a big number that counts up when they enter.
+ */
+import Pic from '../ui/Pic.astro';
+import type { HomeContent } from '../../lib/home';
+import { DECANTS_URL } from '../../lib/categories';
+
+interface Props { formats: HomeContent['formats']; decants: HomeContent['decants']; setImage?: HomeContent['cta']['image'] }
+const { formats: F, decants: D, setImage } = Astro.props;
+const chip = (v: string) => D.chips.find((c) => c.value.replace(/\s/g, '').toLowerCase().startsWith(v));
+const cards = [
+  { n: 100, unit: 'ml', title: F.bottleTitle, text: F.bottleText, img: F.bottleImage, href: '/productos/' },
+  { n: 5, unit: 'ml', title: 'Decant 5 ml', text: chip('5ml')?.label ?? '≈ 80 atomizaciones', img: F.decantImage, href: `${DECANTS_URL}` },
+  { n: 3, unit: 'ml', title: 'Decant 3 ml', text: chip('3ml')?.label ?? '≈ 60 atomizaciones', img: D.image, href: `${DECANTS_URL}` },
+  { n: 3, unit: '×', title: 'Set descubrimiento', text: chip('set')?.label ?? 'Tres decants a elección', img: setImage, href: `${DECANTS_URL}` },
+];
+---
+<section class="on-cream surface-cream text-plum" aria-labelledby="h-formatos" data-formatos>
+  <div class="wrap max-w-[1180px] pb-[clamp(88px,11vw,160px)] pt-[clamp(24px,4vw,48px)]">
+    <h2 id="h-formatos" class="max-w-[14ch] font-serif text-[clamp(1.9rem,3.7vw,3.2rem)] leading-[.98] tracking-[-0.01em]" data-split>{F.title} <em class="text-violet">{F.titleAccent}</em></h2>
+    <p class="mt-4 max-w-[34rem] leading-relaxed text-[#4A3F52]" data-reveal-self>{F.lead}</p>
+    <ul class="formatos__lista mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" data-f-list>
+      {cards.map((c) => (
+        <li>
+          <a href={c.href} class="numero group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[18px] bg-plum p-[clamp(14px,1.6vw,22px)] text-cream" data-cursor="Ver">
+            {c.img && <div class="absolute inset-x-0 -inset-y-[6%]" data-f-img><Pic src={c.img} alt="" widths={[360, 560, 720]} sizes="(min-width: 1024px) 22vw, 46vw" class="size-full object-cover opacity-80 transition-transform duration-[1400ms] ease-[var(--ease-out-expo)] group-hover:scale-105" /></div>}
+            {!c.img && <div class="absolute inset-0 bg-[radial-gradient(80%_70%_at_50%_30%,rgb(91_58_142/.65),transparent_70%),linear-gradient(180deg,#22132c,#0b0a0d)]"></div>}
+            <div class="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgb(11_10_13/.88))]"></div>
+            <p class="relative flex items-baseline gap-1 font-serif leading-none">
+              <span class="text-[clamp(2.2rem,4vw,3.5rem)] tabular-nums" data-conta={c.n}>{c.n}</span>
+              <span class="text-lg text-gold">{c.unit}</span>
+            </p>
+            <p class="relative mt-2 text-[13px] font-semibold">{c.title}</p>
+            <p class="relative text-[12px] text-sand">{c.text}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { gsap, onScene, reduced, ScrollTrigger } from '../../lib/motion';
+
+  onScene('formatos', () => {
+    const root = document.querySelector<HTMLElement>('[data-formatos]');
+    if (!root || reduced()) return;
+    // numbers count up from 0
+    root.querySelectorAll<HTMLElement>('[data-conta]').forEach((el) => {
+      const to = Number(el.dataset.conta), o = { v: 0 };
+      el.textContent = '0';
+      ScrollTrigger.create({ trigger: el.closest('.numero'), start: 'top 85%', once: true,
+        onEnter: () => gsap.to(o, { v: to, duration: 1.7, ease: 'ejh-out', overwrite: true, onUpdate: () => (el.textContent = String(Math.round(o.v))) }) });
+    });
+    // photos drift inside their cards
+    root.querySelectorAll<HTMLElement>('[data-f-img]').forEach((img) => gsap.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: 'none',
+      scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    // cards rise together
+    const list = root.querySelector<HTMLElement>('[data-f-list]')!;
+    gsap.set(list.children, { y: 70, autoAlpha: 0 });
+    ScrollTrigger.create({ trigger: list, start: 'top 85%', once: true,
+      onEnter: () => gsap.to(list.children, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'ejh-out', stagger: 0.08, clearProps: 'transform,opacity,visibility' }) });
+  });
+</script>

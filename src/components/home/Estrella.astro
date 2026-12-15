@@ -1,0 +1,119 @@
+---
+/**
+ * The house favourite: the bottle drops in turning, the words light up one by one, then its notes are
+ * pinned on it and the buy button appears. Cream sheet sliding over the decants scene.
+ */
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { productUrl, type Product } from '../../data/products';
+import { liveOf, type Live } from '../../lib/cms';
+import { money } from '../../lib/cart';
+import { CUT, cutoutOf } from '../../lib/cutouts';
+
+interface Props { product: Product; catalog: Map<string, Live> | null }
+const { product: p, catalog } = Astro.props;
+const live = liveOf(catalog, p.slug);
+const cut = cutoutOf(p.slug);
+const tag = (live.tag === undefined ? p.tag : live.tag) || 'Elegido por la casa';
+const words = (p.accord || p.familyLabel).split(/\s+/).filter((w) => w !== '·');
+const pins = [
+  p.notes.top.length && { label: `Salida: ${p.notes.top.slice(0, 3).join(', ').toLowerCase()}`, x: 64, y: 20, side: 'r' },
+  p.notes.heart.length && { label: `Corazón: ${p.notes.heart.slice(0, 2).join(', ').toLowerCase()}`, x: 36, y: 44, side: 'l' },
+  p.notes.base.length && { label: `Fondo: ${p.notes.base.slice(0, 3).join(', ').toLowerCase()}`, x: 62, y: 66, side: 'r' },
+  { label: `Frasco original · 100 ml`, x: 40, y: 86, side: 'l' },
+].filter(Boolean) as { label: string; x: number; y: number; side: 'l' | 'r' }[];
+---
+<section class="escena cubre estrella on-cream surface-cream text-plum" style="--largo:220svh" aria-labelledby="h-estrella" data-estrella>
+  <div class="escena__palco">
+    <div class="wrap relative flex h-full flex-col justify-between pb-8 pt-[112px]">
+      <div class="flex items-start justify-between gap-6">
+        <h2 id="h-estrella" class="estrella__frase max-w-[12ch] font-serif text-[clamp(1.9rem,4.3vw,3.8rem)] leading-[.95] tracking-[-0.01em]">
+          {words.map((w) => <span class="w">{w} </span>)}
+        </h2>
+        <p class="max-w-[14ch] text-right text-[12px] leading-snug text-dust">{tag}<br />de la casa.</p>
+      </div>
+      <div class="flex items-end justify-between gap-6 text-[12px] leading-relaxed text-dust">
+        <p><strong class="font-semibold text-plum">{p.brand} {p.name}</strong><br />{p.familyLabel}<br />{p.gender}</p>
+      </div>
+    </div>
+
+    <div class="estrella__lugar">
+    <div class="estrella__peca" data-e-peca>
+      {cut ? <Image src={cut} alt={`${p.brand} ${p.name}`} width={CUT.width(cut)} quality={CUT.quality} format={CUT.format} class="h-full w-auto object-contain" />
+           : <Image src={p.img} alt={`${p.brand} ${p.name}`} widths={[360, 560]} sizes="40vw" quality={72} format="webp" class="aspect-[4/5] h-full w-auto rounded-[22px] object-cover" />}
+      {pins.map((pin) => (
+        <span class:list={['pino', `pino--${pin.side}`]} style={`left:${pin.x}%;top:${pin.y}%`}>
+          <span class="pino__ponto"></span><span class="pino__linha"></span><span class="pino__txt">{pin.label}</span>
+        </span>
+      ))}
+      <span class="estrella__sombra" aria-hidden="true"></span>
+    </div>
+    </div>
+
+    <a href={productUrl(p)} class="estrella__selo" data-e-selo>
+      <span>Comprar {p.name}</span><span class="text-cream/60">{money(live.prices['100'].price)}</span>
+      <span class="estrella__selo-ic"><Icon name="arrow-up-right" size={15} stroke={1.8} /></span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .estrella__frase .w { color: rgb(26 19 32 / .28); transition: color .6s var(--ease-silk); }
+  .estrella__frase .w.is-aceso { color: var(--color-plum); }
+  .estrella__lugar { position: absolute; left: 50%; top: 52%; height: min(50svh, 520px); transform: translate(-50%, -50%); z-index: 1; }
+  .estrella__peca { position: relative; height: 100%; display: flex; justify-content: center; }
+  .estrella__peca :global(img) { filter: drop-shadow(0 50px 50px rgb(26 19 32 / .35)); }
+  .estrella__sombra { position: absolute; left: 50%; bottom: -3%; width: 70%; height: 40px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgb(26 19 32 / .35), transparent); filter: blur(8px); z-index: -1; }
+  .pino { position: absolute; display: flex; align-items: center; gap: 0; white-space: nowrap; pointer-events: none; }
+  .pino--l { flex-direction: row-reverse; transform: translate(-100%, -50%); }
+  .pino--r { transform: translateY(-50%); }
+  .pino__ponto { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--color-cream); box-shadow: 0 0 0 4px rgb(91 58 142 / .35); transform: scale(0); transition: transform .5s var(--ease-out-expo); }
+  .pino__linha { width: clamp(24px, 4vw, 56px); height: 1px; background: var(--color-plum); transform: scaleX(0); transition: transform .6s var(--ease-out-expo) .1s; }
+  .pino--r .pino__linha { transform-origin: left; } .pino--l .pino__linha { transform-origin: right; }
+  .pino__txt { padding: .45rem .8rem; border-radius: 999px; background: var(--color-plum); color: var(--color-cream); font-size: 11px; opacity: 0; transform: translateY(6px); transition: opacity .5s .2s, transform .6s var(--ease-out-expo) .2s; }
+  .pino.is-on .pino__ponto { transform: none; } .pino.is-on .pino__linha { transform: none; } .pino.is-on .pino__txt { opacity: 1; transform: none; }
+  .estrella__selo {
+    position: absolute; right: clamp(16px, 4vw, 40px); top: 50%; z-index: 2; display: inline-flex; align-items: center; gap: .75rem;
+    height: 3rem; padding: 0 .35rem 0 1.25rem; border-radius: 999px; background: var(--color-plum); color: var(--color-cream); font-size: 13px; font-weight: 600;
+    box-shadow: 0 20px 40px -16px rgb(26 19 32 / .55); opacity: 0; transform: translateY(16px) scale(.96); transition: opacity .6s, transform .7s var(--ease-out-expo);
+  }
+  .estrella__selo.is-on { opacity: 1; transform: none; }
+  .estrella__selo-ic { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--color-cream); color: var(--color-plum); transition: transform .6s var(--ease-out-expo); }
+  .estrella__selo:hover .estrella__selo-ic { transform: rotate(45deg); }
+  @media (max-width: 767px) {
+    .estrella__lugar { height: 44svh; top: 50%; }
+    .pino__txt { font-size: 10px; padding: .35rem .6rem; }
+    .pino__linha { width: 14px; }
+    .estrella__selo { top: auto; bottom: 5.5rem; right: 50%; transform: translateX(50%) translateY(16px); }
+    .estrella__selo.is-on { transform: translateX(50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .estrella__frase .w { color: var(--color-plum); }
+    .pino .pino__ponto, .pino .pino__linha, .pino .pino__txt { transform: none; opacity: 1; }
+    .estrella__selo { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  import { gsap, onScene, reduced, ScrollTrigger } from '../../lib/motion';
+
+  onScene('estrella', () => {
+    const root = document.querySelector<HTMLElement>('[data-estrella]');
+    if (!root || reduced()) return;
+    const piece = root.querySelector<HTMLElement>('[data-e-peca]')!;
+    const words = [...root.querySelectorAll<HTMLElement>('.estrella__frase .w')];
+    const pins = [...root.querySelectorAll<HTMLElement>('.pino')];
+    const seal = root.querySelector<HTMLElement>('[data-e-selo]')!;
+    const span = () => root.offsetHeight - innerHeight * 1.6;
+    // the bottle drops in, turning, as the sheet arrives
+    gsap.timeline({ scrollTrigger: { trigger: root, start: 'top bottom', end: () => `top+=${span() * 0.42} top`, scrub: 0.8, invalidateOnRefresh: true } })
+      .fromTo(piece, { y: '75svh', rotation: -18, scale: 0.78 }, { y: 0, rotation: 0, scale: 1, ease: 'ejh-out', duration: 1 });
+    gsap.fromTo(piece, { yPercent: 0 }, { yPercent: -6, ease: 'none', immediateRender: false,
+      scrollTrigger: { trigger: root, start: () => `top+=${span() * 0.42} top`, end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
+    const at = (f: number, on: () => void, off: () => void) => ScrollTrigger.create({
+      trigger: root, start: () => `top+=${f * span()} top`, onEnter: on, onLeaveBack: off, invalidateOnRefresh: true });
+    words.forEach((w, i) => at(0.1 + i * 0.05, () => w.classList.add('is-aceso'), () => w.classList.remove('is-aceso')));
+    pins.forEach((pn, i) => at(0.46 + i * 0.08, () => pn.classList.add('is-on'), () => pn.classList.remove('is-on')));
+    at(0.82, () => seal.classList.add('is-on'), () => seal.classList.remove('is-on'));
+  });
+</script>

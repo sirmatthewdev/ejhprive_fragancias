@@ -41,7 +41,7 @@ const BUILT_IN_BRANDS: Brand[] = [
 const DEFAULTS = {
   hero: {
     kicker: 'Perfumería árabe · 100% original', title: 'El arte de llevar', titleAccent: 'una firma.',
-    lead: 'Khamrah, 9 PM, Hawas Ice y más, en frasco de 100 ml o en decants de 3 y 5 ml para descubrirlos en tu piel.',
+    lead: 'Khamrah, 9 PM, Mandarin Sky y más, en frasco de 100 ml o en decants de 3 y 5 ml para descubrirlos en tu piel.',
     primary: 'Explorar colección', secondary: 'Descubrir decants',
     scenes: ['khamrah', '9-pm', 'odyssey-mandarin-sky'],
   },

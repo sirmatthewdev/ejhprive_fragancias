@@ -1,0 +1,137 @@
+---
+/**
+ * «Síguenos»: the house's social networks (src/config/site.ts) beside the gold EJH seal in CSS 3D
+ * (front, back and a stacked edge for thickness), which turns with the scroll and leans toward the pointer.
+ */
+import BrandIcon from '../ui/BrandIcon.astro';
+import Icon from '../ui/Icon.astro';
+import { SOCIALS } from '../../config/site';
+
+const RING = 'PERFUMERÍA ÁRABE · 100% ORIGINAL · EJH PRIVÉ · ';
+const EDGE = 14;
+// a hint of each network's own colours, kept dark so the cards sit in the page's palette
+const GLOW: Record<string, string> = {
+  instagram: 'radial-gradient(90% 80% at 0% 100%, rgb(253 186 76 / .16), transparent 60%), radial-gradient(90% 90% at 100% 0%, rgb(214 41 118 / .22), transparent 60%)',
+  tiktok: 'radial-gradient(90% 80% at 0% 100%, rgb(37 244 238 / .13), transparent 60%), radial-gradient(90% 90% at 100% 0%, rgb(254 44 85 / .18), transparent 60%)',
+};
+---
+<section class="escena sello text-cream" style="--largo:170svh" aria-labelledby="h-sello" data-sello>
+  <div class="escena__palco flex items-center">
+    <div class="sello__luz pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="wrap grid w-full items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+      <div class="flex max-w-[34rem] flex-col gap-5">
+        <p class="text-[12.5px] font-medium text-lilac" data-reveal-self>Síguenos</p>
+        <h2 id="h-sello" class="font-serif text-[clamp(2.1rem,4vw,3.7rem)] leading-[.96] tracking-[-0.01em]" data-split>Perfumería en <em class="text-gold">redes.</em></h2>
+        <p class="leading-relaxed text-[#D8CCB8]" data-reveal-self>Lanzamientos, pruebas en piel y recomendaciones antes de que lleguen a la tienda.</p>
+        <ul class="mt-2 grid grid-cols-2 gap-3" data-reveal>
+          {SOCIALS.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener" data-social={s.brand} aria-label={`Seguir a EJH PRIVÉ en ${s.label} (${s.handle})`}
+                class="group flex h-full flex-col gap-5 rounded-[20px] border border-cream/12 bg-cream/[.04] p-5 max-sm:gap-3 max-sm:p-3.5 transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-cream/30"
+                style={`background-image:${GLOW[s.brand]}`}>
+                <span class="flex items-start justify-between">
+                  <span class="flex size-11 items-center justify-center rounded-xl bg-cream text-plum transition-transform duration-500 group-hover:scale-105">
+                    <BrandIcon name={s.brand} size={22} />
+                  </span>
+                  <Icon name="arrow-up-right" size={18} class="text-mist transition-[transform,color] duration-500 group-hover:rotate-45 group-hover:text-cream" />
+                </span>
+                <span class="flex flex-col gap-1.5">
+                  <span class="text-[12.5px] font-medium text-lilac">{s.label}</span>
+                  <strong class="text-[19px] font-medium leading-tight tracking-[-0.02em] max-sm:text-[14.5px]">{s.handle}</strong>
+                  <span class="text-[13px] leading-relaxed text-mist max-sm:hidden">{s.text}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="sello__cena relative mx-auto aspect-square w-[min(46vw,380px)] md:w-[min(70vw,380px)]" aria-hidden="true">
+        <div class="sello__moeda" data-sello-moeda>
+          {Array.from({ length: EDGE }, (_, i) => <span class="sello__borda" style={`--z:${(i - EDGE / 2) * 1.6}px`}></span>)}
+          {['frente', 'verso'].map((face) => (
+            <svg class={`sello__face sello__face--${face}`} viewBox="0 0 400 400">
+              <defs>
+                <linearGradient id={`ouro-${face}`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f6e7c8" /><stop offset=".45" stop-color="#c9a46a" /><stop offset=".7" stop-color="#8f6a35" /><stop offset="1" stop-color="#e9d3a4" />
+                </linearGradient>
+                <radialGradient id={`fundo-${face}`} cx=".4" cy=".35" r=".8">
+                  <stop offset="0" stop-color="#2a1a36" /><stop offset="1" stop-color="#0d0910" />
+                </radialGradient>
+                <path id={`anel-${face}`} d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0" />
+              </defs>
+              <circle cx="200" cy="200" r="196" fill={`url(#ouro-${face})`} />
+              <circle cx="200" cy="200" r="182" fill={`url(#fundo-${face})`} />
+              <circle cx="200" cy="200" r="122" fill="none" stroke={`url(#ouro-${face})`} stroke-width="1.5" />
+              <circle cx="200" cy="200" r="176" fill="none" stroke={`url(#ouro-${face})`} stroke-width=".8" opacity=".6" />
+              <text font-family="Manrope, sans-serif" font-size="15" font-weight="700" letter-spacing="5.4" fill={`url(#ouro-${face})`}>
+                <textPath href={`#anel-${face}`}>{RING}{RING}</textPath>
+              </text>
+              <text x="200" y="214" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="96" font-weight="500" letter-spacing="10" fill={`url(#ouro-${face})`}>EJH</text>
+              <text x="203" y="252" text-anchor="middle" font-family="Manrope, sans-serif" font-size="13" font-weight="700" letter-spacing="9" fill="#c9b6e4">PRIVÉ</text>
+            </svg>
+          ))}
+        </div>
+        <span class="sello__chao"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sello { background: #0a090c; }
+  .sello__luz {
+    background:
+      radial-gradient(34% 46% at 72% 50%, rgb(91 58 142 / calc(.42 * var(--brilho, .6))), transparent 70%),
+      radial-gradient(60% 90% at 72% 0%, rgb(228 211 188 / .08), transparent 70%);
+  }
+  .sello__cena { perspective: 1400px; }
+  .sello__moeda { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  .sello__face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; filter: drop-shadow(0 30px 60px rgb(0 0 0 / .5)); }
+  .sello__face--frente { transform: translateZ(12px); }
+  .sello__face--verso { transform: rotateY(180deg) translateZ(12px); }
+  .sello__borda { position: absolute; inset: .6%; border-radius: 50%; background: linear-gradient(90deg, #6e512a, #d9bd85 45%, #7a5a2e); transform: translateZ(var(--z)); }
+  .sello__chao { position: absolute; left: 15%; right: 15%; bottom: -10%; height: 40px; border-radius: 50%; background: radial-gradient(closest-side, rgb(91 58 142 / .45), transparent); filter: blur(10px); }
+</style>
+
+<script>
+  import { gsap, onScene, reduced, finePointer, ScrollTrigger } from '../../lib/motion';
+
+  onScene('sello', () => {
+    const root = document.querySelector<HTMLElement>('[data-sello]');
+    if (!root) return;
+    const coin = root.querySelector<HTMLElement>('[data-sello-moeda]')!;
+    if (reduced()) { gsap.set(coin, { rotationY: 20, rotationX: 4 }); return; }
+    const p = { v: 0 }, ptr = { x: 0, y: 0, ax: 0, ay: 0 };
+    const t0 = performance.now();
+    const clamp = gsap.utils.clamp(0, 1);
+    const paint = () => {
+      const t = (performance.now() - t0) / 1000;
+      ptr.x += (ptr.ax - ptr.x) * 0.06; ptr.y += (ptr.ay - ptr.y) * 0.06;
+      const s = p.v;
+      const turn = -153 + s * 414 + Math.sin(t * 0.5) * 4 + ptr.x * 20; // degrees: about one and a bit turns across the scene
+      const scale = 0.84 + 0.16 * Math.sin(clamp(s * 1.8) * Math.PI / 2);
+      gsap.set(coin, { rotationY: turn, rotationX: 4 + ptr.y * 8, rotationZ: Math.sin(t * 0.7) * 2 - ptr.x * 3, y: Math.sin(t * 0.9) * 8, scale });
+      root.style.setProperty('--brilho', (0.5 + 0.5 * Math.sin(clamp(s * 1.6) * Math.PI / 2)).toFixed(3));
+    };
+    gsap.to(p, { v: 1, ease: 'none', scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
+    // only animate while the section is on screen
+    let on = false;
+    const st = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => {
+      if (s.isActive && !on) { gsap.ticker.add(paint); on = true; } else if (!s.isActive && on) { gsap.ticker.remove(paint); on = false; }
+    } });
+    paint();
+    let off = () => {};
+    if (finePointer()) {
+      const cena = root.querySelector<HTMLElement>('.sello__cena')!;
+      const move = (e: PointerEvent) => {
+        const r = cena.getBoundingClientRect();
+        ptr.ax = gsap.utils.clamp(-1, 1, (e.clientX - (r.left + r.width / 2)) / (r.width * 1.5));
+        ptr.ay = gsap.utils.clamp(-1, 1, (e.clientY - (r.top + r.height / 2)) / r.height);
+      };
+      const leave = () => { ptr.ax = 0; ptr.ay = 0; };
+      root.addEventListener('pointermove', move); root.addEventListener('pointerleave', leave);
+      off = () => { root.removeEventListener('pointermove', move); root.removeEventListener('pointerleave', leave); };
+    }
+    return () => { gsap.ticker.remove(paint); st.kill(); off(); };
+  });
+</script>

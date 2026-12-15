@@ -1,0 +1,92 @@
+---
+/**
+ * «Las casas»: three columns of photos that slide at different speeds while the stage stays still,
+ * next to the houses we carry (each one links to its page).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from '../ui/Icon.astro';
+import type { Product } from '../../data/products';
+import type { HomeContent } from '../../lib/home';
+import { brandUrl } from '../../lib/categories';
+import { cutoutOf, toneFor } from '../../lib/cutouts';
+
+interface Props { products: Product[]; content: HomeContent['brands']; brands: HomeContent['brandList'] }
+const { products, content: C, brands } = Astro.props;
+type Shot = { src: ImageMetadata; alt: string; deep: string; glow: string; tall?: boolean };
+// every bottle we have a clean cut-out for, then the first ones again so the three columns stay full while they slide
+const bottles = products.filter((p) => cutoutOf(p.slug)).map((p) => ({ src: cutoutOf(p.slug)!, alt: `${p.brand} ${p.name}`, ...toneFor(p.slug) }));
+const shots: Shot[] = [...bottles, ...bottles].slice(0, Math.max(15, bottles.length)).map((s, i) => ({ ...s, tall: i % 4 === 1 }));
+// deal into three columns
+const cols: Shot[][] = [[], [], []];
+shots.forEach((s, i) => cols[i % 3].push(s));
+const houses = brands.map((b) => b.name);
+---
+<section class="escena cubre galeria text-cream" style="--largo:170svh" aria-labelledby="h-galeria" data-galeria>
+  <div class="escena__palco galeria__palco">
+    <div class="galeria__colunas" aria-hidden="true">
+      {cols.map((col) => (
+        <div class="coluna">
+          {col.map((s) => (
+            <figure class:list={['galeria__foto', s.tall && 'galeria__foto--alta']} style={`--deep:${s.deep};--glow:${s.glow}`}>
+              <Image src={s.src} alt="" widths={[200, 320]} sizes="(min-width: 1024px) 9vw, 22vw" quality={78} format="webp" loading="lazy" class="galeria__frasco" />
+            </figure>
+          ))}
+        </div>
+      ))}
+    </div>
+    <div class="relative z-10 flex max-w-[30rem] flex-col gap-5">
+      <p class="text-[12.5px] font-medium text-lilac">Las casas</p>
+      <h2 id="h-galeria" class="font-serif text-[clamp(1.9rem,3.7vw,3.2rem)] leading-[.96] tracking-[-0.01em]" data-split>{C.title} <em class="text-gold">{C.titleAccent}</em></h2>
+      <p class="text-[14px] leading-relaxed text-sand">Ámbar, especias, gourmand y frescas: perfumería árabe original, en frasco de 100 ml o en decants para descubrirla.</p>
+      <ul class="flex flex-wrap gap-2">
+        {houses.map((h) => (
+          <li><a href={brandUrl(h)} class="inline-flex h-9 items-center gap-1.5 rounded-full border border-cream/20 px-4 text-[12px] transition-colors hover:border-cream hover:bg-cream hover:text-plum">{h} <Icon name="arrow-up-right" size={12} /></a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .galeria { background: radial-gradient(60% 50% at 80% 30%, rgb(228 211 188 / .06), transparent 70%), #0b0a0d; }
+  .galeria__palco {
+    display: grid; align-items: center; gap: clamp(24px, 4vw, 64px);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    padding-inline: max(clamp(16px, 4vw, 40px), (100vw - 1280px) / 2);
+  }
+  .galeria__colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1vw, 14px); height: 100%; align-items: start; }
+  .coluna { display: flex; flex-direction: column; gap: clamp(8px, 1vw, 14px); will-change: transform; }
+  /* a dark tile with a low glow in the bottle's own colour, the bottle standing in it */
+  .galeria__foto {
+    position: relative; display: grid; place-items: center; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 14px;
+    background: radial-gradient(70% 55% at 50% 62%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 72%), linear-gradient(180deg, #121016, color-mix(in srgb, var(--deep) 70%, #0b0a0d));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), inset 0 0 0 1px rgb(255 255 255 / .04);
+  }
+  .galeria__frasco { width: auto; height: 72%; object-fit: contain; filter: drop-shadow(0 18px 22px rgb(0 0 0 / .55)); }
+  .galeria__foto--alta { aspect-ratio: 3 / 4.6; }
+  @media (max-width: 767px) {
+    .galeria__palco { grid-template-columns: 1fr; align-content: center; }
+    .galeria__colunas { position: absolute; inset: 0; opacity: .35; padding-inline: 8px; }
+    /* the drifting tiles pass behind the text: a soft dark backing keeps it readable */
+    .galeria__palco > .relative { padding: 22px 18px; border-radius: 20px; background: radial-gradient(120% 100% at 30% 40%, rgb(11 9 14 / .9), rgb(11 9 14 / .72)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .galeria__colunas { max-height: 100svh; overflow: hidden; } }
+</style>
+
+<script>
+  import { gsap, onScene, reduced } from '../../lib/motion';
+
+  onScene('galeria', () => {
+    const root = document.querySelector<HTMLElement>('[data-galeria]');
+    if (!root || reduced()) return;
+    const cols = [...root.querySelectorAll<HTMLElement>('.coluna')];
+    // [start offset, bottom margin] per column: they start staggered and end aligned to the bottom
+    const R = [[40, 40], [200, 30], [110, 150]];
+    cols.forEach((c, i) => {
+      const [a, o] = R[i];
+      gsap.fromTo(c, { y: () => a }, { y: () => Math.min(a, innerHeight - c.offsetHeight - o), ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top top', end: () => `bottom-=${Math.round(innerHeight * 0.6)} bottom`, scrub: 0.7, invalidateOnRefresh: true } });
+    });
+  });
+</script>

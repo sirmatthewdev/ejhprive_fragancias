@@ -4,7 +4,8 @@
  * If the CMS is unreachable the shop keeps working with local data and "A confirmar" prices.
  */
 import { CMS_API_KEY, CMS_URL } from 'astro:env/server';
-import type { Family, FormatId, Gender, Meter } from '../data/products';
+import { SITE } from '../config/site';
+import { products, type Family, type FormatId, type Gender, type Meter } from '../data/products';
 import { fits, type Stock } from './stock';
 
 export interface Live {
@@ -101,8 +102,31 @@ const ML: Record<FormatId, number> = { '3': 3, '5': 5, '100': 100 };
 
 let inflight: Promise<Map<string, Live> | null> | null = null;
 
+/**
+ * Development without the panel's key: the live store's own public prices and stock (GET /api/stock/, read only), so
+ * local pages show what the panel says instead of «A confirmar». No key, no orders: those still need CMS_API_KEY.
+ */
+async function fetchPublic(): Promise<Map<string, Live> | null> {
+  try {
+    const r = await fetch(`${SITE.url}/api/stock/?slugs=${products.map((p) => p.slug).join(',')}`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error(`tienda ${r.status}`);
+    const data = new Map<string, Live>();
+    for (const [slug, d] of Object.entries((await r.json()) as Record<string, any>)) {
+      if (!d.offers) continue;
+      const ml = d.stock?.decantMl ?? 0;
+      data.set(slug, { id: 0, active: d.active, prices: d.offers, stock: d.stock, available: { '3': ml >= 3, '5': ml >= 5, '100': (d.stock?.sealed ?? 0) > 0 } });
+    }
+    if (!data.size) return cache?.data ?? null;
+    cache = { at: Date.now(), data };
+    return data;
+  } catch (e) {
+    console.warn('[cms] precios públicos no disponibles:', (e as Error).message);
+    return cache?.data ?? null;
+  }
+}
+
 async function fetchCatalog(): Promise<Map<string, Live> | null> {
-  if (!CMS_API_KEY) { inflight = null; return null; } // CMS not configured (e.g. first deploy): local data only
+  if (!CMS_API_KEY) { const d = import.meta.env.DEV ? await fetchPublic() : null; inflight = null; return d; } // CMS not configured (e.g. first deploy): local data only
   try {
     const r = await fetch(`${CMS_URL}/cms-api/products?limit=100&depth=1`, { headers: auth(), signal: AbortSignal.timeout(2500) });
     if (!r.ok) throw new Error(`CMS ${r.status}`);

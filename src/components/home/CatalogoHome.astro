@@ -1,0 +1,141 @@
+---
+/**
+ * «Catálogo» on the home: dark sheet (our graphite + violet glow) that slides over the hero. Filters (for whom, house) and a search
+ * work on the cards already on the page. At most 10 at a time (5 × 2); «Ver más» opens 10 more.
+ */
+import ProductCard from '../ProductCard.astro';
+import Icon from '../ui/Icon.astro';
+import type { Product } from '../../data/products';
+import { liveOf, type Live } from '../../lib/cms';
+import type { HomeContent } from '../../lib/home';
+
+interface Props { content: HomeContent['collection']; products: Product[]; catalog: Map<string, Live> | null }
+const { content: C, products, catalog } = Astro.props;
+const houses = [...new Set(products.map((p) => p.brand))];
+const PASO = 10;
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const PARA = [
+  { id: 'todos', label: 'Todos' },
+  { id: 'Masculina', label: 'Hombre' },
+  { id: 'Femenina', label: 'Mujer' },
+];
+---
+<section id="catalogo" class="cubre cat-hoja surface-graphite text-cream" aria-labelledby="h-catalogo" data-cat>
+  <!-- same box as the reference: min(1280px, 100% - 2 × 40px), centred, 120 / 140 px of air -->
+  <div class="mx-auto w-[min(1280px,100%-80px)] pb-[clamp(88px,9.7vw,140px)] pt-[clamp(72px,8.3vw,120px)] max-sm:w-[calc(100%-40px)]">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="flex flex-col gap-3">
+        <p class="kicker" data-reveal-self>Perfumería árabe original</p>
+        <h2 id="h-catalogo" class="cat-titulo text-[clamp(2.4rem,4.45vw,4rem)] leading-[.96]" data-split>Catálogo</h2>
+      </div>
+      <a href="/productos/" class="btn btn-cream h-11 px-5 text-[13px]" data-magnetic>{C.button} <Icon name="arrow" size={14} /></a>
+    </div>
+
+    <!-- filters stay under the header while browsing -->
+    <div class="cat-barra sticky top-0 z-20 -mx-3 mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl px-3 py-3" data-cat-bar>
+      <div class="flex items-center gap-2" role="group" aria-label="Para quién">
+        <span class="mr-1 text-[12.5px] font-medium text-mist">Para</span>
+        {PARA.map((f, i) => <button type="button" class="cat-chip" data-cat-axis="g" data-cat-val={f.id} aria-pressed={String(i === 0)}>{f.label}</button>)}
+      </div>
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Casa">
+        <span class="mr-1 text-[12.5px] font-medium text-mist">Casa</span>
+        <button type="button" class="cat-chip" data-cat-axis="b" data-cat-val="todas" aria-pressed="true">Todas</button>
+        {houses.map((h) => <button type="button" class="cat-chip" data-cat-axis="b" data-cat-val={h} aria-pressed="false">{h}</button>)}
+      </div>
+      <label class="relative ml-auto flex h-10 w-full items-center sm:w-[280px]">
+        <span class="sr-only">Buscar un perfume</span>
+        <Icon name="search" size={15} class="pointer-events-none absolute left-4 text-mist" />
+        <input type="search" placeholder="Busca un perfume o una casa" class="size-full rounded-full border border-cream/15 bg-cream/[.04] pl-10 pr-4 text-[14px] text-cream placeholder:text-mist focus:border-lilac focus:outline-none" data-cat-q />
+      </label>
+    </div>
+
+    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" data-list="Inicio" data-cat-grid data-paso={PASO}>
+      {products.map((p, i) => (
+        <div data-cat-item data-g={p.gender} data-b={p.brand} data-q={norm(`${p.name} ${p.brand} ${p.familyLabel} ${p.accord}`)} hidden={i >= PASO}>
+          <ProductCard p={p} live={liveOf(catalog, p.slug)} />
+        </div>
+      ))}
+    </div>
+    <div class="mt-12 flex flex-col items-center gap-4">
+      <p class="text-center text-[13px] text-mist" data-cat-count></p>
+      <button type="button" class="btn btn-cream h-11 px-6 text-[13px]" data-cat-mas hidden={products.length <= PASO}>Ver más <Icon name="arrow" size={14} /></button>
+    </div>
+    <div class="mt-10 hidden flex-col items-center gap-3 text-center" data-cat-empty>
+      <p class="font-serif text-3xl">No encontramos ese perfume.</p>
+      <p class="text-sm text-mist">Escríbenos por WhatsApp y te decimos si podemos conseguirlo.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* as the reference: Satoshi medium, normal case */
+  .cat-titulo { font-family: var(--font-sans); font-weight: 500; text-transform: none; letter-spacing: -.045em; }
+  /* the sheet's edge catches a little light, so it reads over the dark hero */
+  .cat-hoja { box-shadow: 0 -28px 60px -24px rgb(0 0 0 / .7), inset 0 1px 0 rgb(241 232 216 / .09); }
+  .cat-barra { background: color-mix(in oklab, var(--color-graphite) 96%, transparent); }
+  .cat-chip {
+    height: 2.4rem; padding: 0 1.05rem; border-radius: 999px; font-size: 15px; font-weight: 500; cursor: pointer;
+    border: 1px solid rgb(241 232 216 / .18); color: var(--color-cream); transition: background-color .35s, color .35s, border-color .35s;
+  }
+  .cat-chip:hover { border-color: var(--color-cream); }
+  .cat-chip[aria-pressed='true'] { background: var(--color-cream); border-color: var(--color-cream); color: var(--color-plum); }
+</style>
+
+<script>
+  import { gsap, onScene, reduced } from '../../lib/motion';
+
+  onScene('catalogo', () => {
+    const root = document.querySelector<HTMLElement>('[data-cat]');
+    if (!root) return;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-cat-item]')];
+    const grid = root.querySelector<HTMLElement>('[data-cat-grid]')!;
+    const mas = root.querySelector<HTMLButtonElement>('[data-cat-mas]')!;
+    const PASO = Number(grid.dataset.paso) || 10;
+    const q = root.querySelector<HTMLInputElement>('[data-cat-q]')!;
+    const empty = root.querySelector<HTMLElement>('[data-cat-empty]')!;
+    const count = root.querySelector<HTMLElement>('[data-cat-count]')!;
+    const state = { g: 'todos', b: 'todas', q: '' };
+    let limite = PASO;
+    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+    // filters pick the matches; only the first «limite» of them are on screen
+    const apply = (novos = false) => {
+      const words = norm(state.q).split(/\s+/).filter(Boolean);
+      const hits = items.filter((it) => {
+        // unisex scents are listed for both
+        const okG = state.g === 'todos' || it.dataset.g === state.g || it.dataset.g === 'Unisex';
+        const okB = state.b === 'todas' || it.dataset.b === state.b;
+        return okG && okB && words.every((w) => it.dataset.q!.includes(w));
+      });
+      const antes = new Set(items.filter((it) => !it.hidden));
+      for (const it of items) it.hidden = true;
+      const shown = hits.slice(0, limite);
+      for (const it of shown) it.hidden = false;
+      empty.classList.toggle('hidden', hits.length > 0);
+      empty.classList.toggle('flex', hits.length === 0);
+      mas.hidden = hits.length <= limite;
+      count.textContent = hits.length ? `Viendo ${shown.length} de ${hits.length} fragancias` : '';
+      const anima = novos ? shown.filter((it) => !antes.has(it)) : shown;
+      if (!reduced()) gsap.fromTo(anima, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.035, ease: 'ejh-out', overwrite: true, clearProps: 'transform,opacity,visibility' });
+    };
+    mas.addEventListener('click', () => { limite += PASO; apply(true); });
+    root.querySelectorAll<HTMLButtonElement>('[data-cat-axis]').forEach((b) => b.addEventListener('click', () => {
+      const axis = b.dataset.catAxis as 'g' | 'b';
+      state[axis] = b.dataset.catVal!; limite = PASO;
+      root.querySelectorAll(`[data-cat-axis="${axis}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }));
+    let t = 0;
+    const onInput = () => { clearTimeout(t); t = window.setTimeout(() => { state.q = q.value; limite = PASO; apply(); }, 140); };
+    q.addEventListener('input', onInput);
+    count.textContent = items.length > PASO ? `Viendo ${PASO} de ${items.length} fragancias` : `${items.length} fragancias`;
+
+    // cards rise in
+    if (!reduced()) {
+      const cards = items.filter((it) => !it.hidden);
+      gsap.set(cards, { autoAlpha: 0, y: 50 });
+      gsap.to(cards, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.07, ease: 'ejh-out', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: grid, start: 'top 88%', once: true } });
+    }
+    return () => q.removeEventListener('input', onInput);
+  });
+</script>

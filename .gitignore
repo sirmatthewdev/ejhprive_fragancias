@@ -28,3 +28,6 @@ pnpm-debug.log*
 
 .vercel
 .env*
+
+# local-only reference images (not ours: never commit or deploy)
+public/_ref/

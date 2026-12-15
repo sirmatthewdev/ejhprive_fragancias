@@ -1,5 +1,4 @@
 ---
-import Logo from './ui/Logo.astro';
 import BrandIcon from './ui/BrandIcon.astro';
 import PaymentBadges from './ui/PaymentBadges.astro';
 import Icon from './ui/Icon.astro';
@@ -19,56 +18,65 @@ const cols = [
 ];
 const year = new Date().getFullYear();
 ---
-<footer class="relative overflow-hidden bg-ink text-sand">
-  <div class="wrap grid gap-12 pb-12 pt-20 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-10">
-    <div class="flex max-w-xs flex-col gap-5">
-      <Logo size="lg" align="start" />
-      <p class="text-sm leading-relaxed text-mist">{SITE.description}</p>
-      <ul class="flex gap-2" aria-label="Redes sociales">
+<footer class="pie on-cream surface-cream relative overflow-hidden rounded-t-[28px] text-plum">
+  <div class="wrap grid gap-12 pb-10 pt-[clamp(72px,9vw,120px)] md:grid-cols-[1.5fr_repeat(3,1fr)] md:gap-10">
+    <form class="flex max-w-sm flex-col gap-4" data-newsletter>
+      <p class="font-serif text-[clamp(2rem,3.2vw,2.8rem)] leading-[1]">Lanzamientos y reposiciones, <em class="text-violet">primero para ti.</em></p>
+      <p class="text-sm text-dust">Un correo al mes. Sin spam.</p>
+      <div class="flex w-full gap-2">
+        <label for="nl-mail" class="sr-only">Correo electrónico</label>
+        <input id="nl-mail" type="email" required autocomplete="email" placeholder="tu@correo.com"
+          class="h-12 min-w-0 flex-1 rounded-full border border-plum/15 bg-cream-2/70 px-5 text-plum placeholder:text-dust focus:border-violet focus:outline-none" />
+        <button class="btn btn-plum h-12 px-6">Suscribirme</button>
+      </div>
+      <ul class="mt-2 flex gap-2" aria-label="Redes sociales">
         {socials.map((s) => (
           <li>
             <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener" aria-label={s.label} data-social={s.name === 'whatsapp' ? undefined : s.name}
-              class="flex size-11 items-center justify-center rounded-full border border-cream/15 text-cream transition-[background-color,color,border-color,transform] duration-500 hover:-translate-y-0.5 hover:border-cream hover:bg-cream hover:text-plum">
-              <BrandIcon name={s.name} size={17} />
+              class="flex size-10 items-center justify-center rounded-full bg-plum text-cream transition-[background-color,transform] duration-500 hover:-translate-y-0.5 hover:bg-violet">
+              <BrandIcon name={s.name} size={16} />
             </a>
           </li>
         ))}
       </ul>
-    </div>
+    </form>
     {cols.map((c) => (
-      <nav aria-label={c.title} class="flex flex-col gap-1 text-sm md:gap-2.5">
-        <p class="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-cream">{c.title}</p>
-        {c.links.map(([label, href]) => <a href={href} rel={href === '/cuenta/' ? 'nofollow' : undefined} class="link-u self-start py-1.5 transition-colors hover:text-cream md:py-0.5">{label}</a>)}
+      <nav aria-label={c.title} class="flex flex-col gap-1 text-sm md:gap-2">
+        <p class="mb-1 text-[12.5px] font-medium text-plum">{c.title}</p>
+        {c.links.map(([label, href]) => <a href={href} rel={href === '/cuenta/' ? 'nofollow' : undefined} class="link-u self-start py-1.5 text-[#4A3F52] transition-colors hover:text-plum md:py-0.5">{label}</a>)}
       </nav>
     ))}
   </div>
 
-  <div class="wrap">
-    <form class="grid items-end gap-6 border-t border-cream/10 py-10 md:grid-cols-[1fr_auto]" data-newsletter>
-      <div>
-        <p class="font-serif text-3xl text-cream">Lanzamientos y reposiciones, primero para ti.</p>
-        <p class="mt-2 text-sm text-mist">Un correo al mes. Sin spam.</p>
-      </div>
-      <div class="flex w-full max-w-md gap-2">
-        <label for="nl-mail" class="sr-only">Correo electrónico</label>
-        <input id="nl-mail" type="email" required autocomplete="email" placeholder="tu@correo.com"
-          class="h-12 min-w-0 flex-1 rounded-full border border-cream/20 bg-graphite px-5 text-cream placeholder:text-mist focus:border-lilac focus:outline-none" />
-        <button class="btn btn-cream h-12 px-6">Suscribirme</button>
-      </div>
-    </form>
+  <!-- the house name, big, in the dark of the brand -->
+  <div class="pie__marca relative select-none" aria-hidden="true">
+    <p class="pie__letras font-serif">EJH PRIVÉ</p>
+    <span class="pie__nevoa"></span>
+  </div>
 
-    <div class="flex flex-col gap-6 border-t border-cream/10 py-8 text-xs text-mist lg:flex-row lg:items-center lg:justify-between">
+  <div class="wrap">
+    <div class="flex flex-col gap-6 border-t border-plum/12 py-7 text-xs text-dust lg:flex-row lg:items-center lg:justify-between">
       <PaymentBadges />
       <nav aria-label="Legal" class="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <a class="link-u py-2 hover:text-cream" href="/politica-de-devolucion/#terminos">Términos y condiciones</a>
-        <a class="link-u py-2 hover:text-cream" href="/politica-de-devolucion/#privacidad">Privacidad</a>
-        <a href="/libro-de-reclamaciones/" class="inline-flex items-center gap-2 rounded-md border border-cream/20 px-3 py-2 text-cream transition-colors hover:border-cream hover:bg-cream hover:text-plum">
+        <a class="link-u py-2 hover:text-plum" href="/politica-de-devolucion/#terminos">Términos y condiciones</a>
+        <a class="link-u py-2 hover:text-plum" href="/politica-de-devolucion/#privacidad">Privacidad</a>
+        <a href="/libro-de-reclamaciones/" class="inline-flex items-center gap-2 rounded-md border border-plum/20 px-3 py-2 text-plum transition-colors hover:border-plum hover:bg-plum hover:text-cream">
           <Icon name="book" size={16} /> Libro de Reclamaciones
         </a>
       </nav>
       <p class="lg:text-right">© {year} EJH PRIVÉ{SITE.legal.businessName && ` · ${SITE.legal.businessName}`}{SITE.legal.ruc && ` · RUC ${SITE.legal.ruc}`}</p>
     </div>
   </div>
-
-  <p aria-hidden="true" class="pointer-events-none select-none whitespace-nowrap text-center font-serif text-[16.5vw] leading-[0.78] tracking-[0.04em] -mb-[2vw] text-cream/[0.035]">EJH PRIVÉ</p>
 </footer>
+
+<style>
+  .pie { box-shadow: 0 -28px 60px -24px rgb(7 6 9 / .55); z-index: 3; }
+  .pie__marca { margin-top: clamp(24px, 4vw, 56px); padding-inline: 2vw; }
+  .pie__letras {
+    margin: 0; text-align: center; white-space: nowrap; font-weight: 500; letter-spacing: .02em;
+    font-size: 15.6vw; line-height: .8; padding-top: .06em;
+    background: linear-gradient(180deg, #3a2c45 0%, #1f1627 48%, #120d17 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .pie__nevoa { position: absolute; inset: auto 0 -10% 0; height: 45%; background: linear-gradient(180deg, transparent, var(--color-cream) 80%); pointer-events: none; }
+</style>

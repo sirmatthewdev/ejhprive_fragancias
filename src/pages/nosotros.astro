@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/ui/Icon.astro';
 import about from '../assets/img/about-wide.jpg';
+import { ABOUT } from '../data/about';
 
 const pillars = [
   { n: '01', title: 'Curaduría', text: 'Pocas fragancias, todas elegidas por su carácter y su rendimiento.' },
@@ -22,11 +23,9 @@ const pillars = [
   </div>
 
   <section aria-label="Nuestra historia" class="wrap grid gap-[clamp(32px,6vw,96px)] py-[clamp(64px,9vw,128px)] lg:grid-cols-2">
-    <p class="font-serif text-[clamp(1.8rem,3vw,2.6rem)] leading-[1.25]" data-split>EJH PRIVÉ nace de una idea simple: que acceder a una gran fragancia sea una experiencia tan cuidada como el perfume mismo.</p>
+    <p class="font-serif text-[clamp(1.8rem,3vw,2.6rem)] leading-[1.25]" data-split>{ABOUT.intro}</p>
     <div class="flex flex-col gap-5 leading-[1.8] text-[#D8CCB8]" data-reveal>
-      <p>Trabajamos con una selección corta y deliberada de perfumería árabe: Lattafa, Armaf, Rasasi y Afnan. Fragancias con carácter, buen rendimiento y una relación precio-calidad difícil de igualar.</p>
-      <p>Además de los frascos completos, preparamos decants de 3 y 5 ml a partir del frasco original, para que puedas probar en piel antes de decidir, llevar tu perfume de viaje o rotar entre varios.</p>
-      <p>Todos nuestros perfumes son originales, y te asesoramos de forma personal por WhatsApp para ayudarte a encontrar tu próxima firma.</p>
+      {ABOUT.paragraphs.map((t) => <p>{t}</p>)}
     </div>
   </section>
 

@@ -10,6 +10,7 @@ import asad from '../assets/img/product-asad.jpg';
 import asadBourbon from '../assets/img/product-asad-bourbon.jpg';
 import cdnIntense from '../assets/img/product-cdn-intense.jpg';
 import yaraPink from '../assets/img/product-yara-pink.jpg';
+import liquidBrun from '../assets/img/product-liquid-brun.jpg';
 // transparent cut-out of real spray decants (from Pexels 7000326, free licence), shown on each product's own tone
 import decantPhoto from '../assets/img/decants-cutout.png';
 
@@ -131,6 +132,14 @@ const catalog: (Omit<Product, 'decant'> & { decant?: ImageMetadata })[] = [
     notes: { top: ['Heliotropo', 'Orquídea', 'Mandarina'], heart: ['Acorde gourmand', 'Frutas tropicales'], base: ['Vainilla', 'Almizcle', 'Sándalo'] },
     meters: [{ label: 'Duración', value: 'Media-alta', pct: 70 }, { label: 'Proyección', value: 'Media', pct: 62 }, { label: 'Dulzor', value: 'Marcado', pct: 80 }, { label: 'Ideal para', value: 'Día · todo el año', pct: 72 }],
     img: yaraPink, related: ['qahwa', 'spectra', 'bourbon'],
+  },
+  {
+    slug: 'liquid-brun', brand: 'French Avenue', name: 'Liquid Brun', family: 'Gourmand', familyLabel: 'Gourmand · Vainilla especiada', gender: 'Masculina',
+    accord: 'Canela · Vainilla bourbon · Praliné',
+    desc: 'Cálido, dulce y especiado. Abre con canela, cardamomo, bergamota y un toque de azahar; en el corazón se vuelve cremoso con vainilla bourbon y elemi, y termina en un fondo de praliné, ambroxan, almizcle y madera de guayaco. Elegante y envolvente, brilla en noches y días fríos.',
+    notes: { top: ['Canela', 'Cardamomo', 'Bergamota', 'Azahar'], heart: ['Vainilla bourbon', 'Elemi'], base: ['Praliné', 'Ambroxan', 'Almizcle', 'Madera de guayaco'] },
+    meters: [{ label: 'Duración', value: 'Alta', pct: 82 }, { label: 'Proyección', value: 'Media-alta', pct: 72 }, { label: 'Dulzor', value: 'Marcado', pct: 80 }, { label: 'Ideal para', value: 'Noche · frío', pct: 78 }],
+    img: liquidBrun, related: ['khamrah', 'bourbon', 'qahwa'],
   },
 ];
 

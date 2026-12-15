@@ -1,18 +1,28 @@
 ---
+/**
+ * Home, told as a sequence of scenes: some hold their stage still (.escena) while the next sheet slides
+ * over them (.cubre). Motion lives in each component (onScene in src/lib/motion.ts); content comes from
+ * the panel («Inicio», products, prices) with the shop's built-in texts as fallback.
+ */
 import Base from '../layouts/Base.astro';
-import Hero from '../components/home/Hero.astro';
-import Socials from '../components/home/Socials.astro';
-import ProductCard from '../components/ProductCard.astro';
-import SectionHead from '../components/ui/SectionHead.astro';
+import HeroVitrina from '../components/home/HeroVitrina.astro';
+import CatalogoHome from '../components/home/CatalogoHome.astro';
+import Formatos from '../components/home/Formatos.astro';
+import Redes from '../components/home/Redes.astro';
+import Historia from '../components/home/Historia.astro';
+import Frase from '../components/home/Frase.astro';
+import Ventana from '../components/home/Ventana.astro';
+import Estrella from '../components/home/Estrella.astro';
+import Fila from '../components/home/Fila.astro';
+import Galeria from '../components/home/Galeria.astro';
+import Trazo from '../components/home/Trazo.astro';
+import Cierre from '../components/home/Cierre.astro';
 import Faq from '../components/ui/Faq.astro';
-import Icon from '../components/ui/Icon.astro';
-import Pic from '../components/ui/Pic.astro';
 import { visibleProducts } from '../lib/catalog';
 import { cachePage, getCatalog, liveOf } from '../lib/cms';
 import { getHome, homeIsLive } from '../lib/home';
-import { DECANTS_URL } from '../lib/categories';
+import { cutoutOf } from '../lib/cutouts';
 import { itemList } from '../lib/seo';
-import { waLink } from '../config/site';
 
 export const prerender = false; // live prices, stock and home content from the CMS
 
@@ -23,145 +33,38 @@ const bySlug = (s: string) => products.find((p) => p.slug === s);
 // «Productos a mostrar» in the panel, else every visible product
 const picked = H.collection.slugs.map(bySlug).filter((p) => !!p);
 const collection = picked.length ? picked : products;
+// hero: the five house picks, each with its own world; if some are hidden or missing, the panel's scenes fill in
+const HERO = ['9-pm', 'khamrah', 'odyssey-mandarin-sky', 'liquid-brun', 'yara-pink'];
+const sceneFirst = [...HERO.map(bySlug), ...H.hero.scenes.map(bySlug), ...products].filter((p) => !!p);
+const heroList = [...new Map(sceneFirst.filter((p) => cutoutOf(p.slug)).map((p) => [p.slug, p])).values()].slice(0, HERO.length);
+// the house favourite: the one tagged «Más vendido» (panel tag wins), else the first in the hero
+const tagOf = (slug: string) => { const t = liveOf(catalog, slug).tag; return t === undefined ? bySlug(slug)?.tag : t; };
+const star = products.find((p) => /más vendido/i.test(tagOf(p.slug) ?? '')) ?? heroList[0] ?? products[0];
 const homeFaq = H.faqs.filter((f) => f.home);
-const cats = [
-  { href: '/productos/', kicker: H.formats.bottleKicker, title: H.formats.bottleTitle, text: H.formats.bottleText, img: H.formats.bottleImage, alt: H.formats.bottleTitle },
-  { href: DECANTS_URL, kicker: H.formats.decantKicker, title: H.formats.decantTitle, text: H.formats.decantText, img: H.formats.decantImage, alt: H.formats.decantTitle, tone: typeof H.formats.decantImage === 'string' ? '' : 'brightness-[.78] saturate-[.85]' },
-];
-const scenes = H.hero.scenes.map(bySlug).filter((p) => !!p);
 ---
 <Base overlay description="Perfumes árabes originales en Perú: Lattafa, Armaf, Afnan y Rasasi en frasco de 100 ml o decants de 3 y 5 ml. Envío a todo el país y asesoría por WhatsApp." jsonLd={[itemList(collection, Astro.site, 'Colección EJH PRIVÉ')]}>
-  <Hero content={H.hero} scenes={scenes} />
-
-  <!-- 1 · formats: the business' core choice -->
-  <section id="descubrir" aria-labelledby="h-cat" class="surface-onyx py-[clamp(72px,10vw,140px)]">
-    <div class="wrap">
-      <SectionHead id="h-cat" title={H.formats.title} em={H.formats.titleAccent} lead={H.formats.lead} />
-      <div class="grid gap-6 md:grid-cols-2">
-        {cats.map((c, i) => (
-          <a href={c.href} class="group relative block aspect-[4/4.4] overflow-hidden rounded-[22px] ring-1 ring-cream/8" data-clip data-cursor="Ver">
-            <div class="absolute -inset-y-[8%] inset-x-0" data-parallax="10">
-              <Pic src={c.img} alt={c.alt} widths={[640, 960, 1280]} sizes="(min-width: 768px) 46vw, 92vw" class:list={['size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-out-expo)] group-hover:scale-105', c.tone]} />
-            </div>
-            <div class="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(11_10_13/.88))]"></div>
-            <div class="absolute inset-x-7 bottom-7 flex items-end justify-between gap-4">
-              <div class="flex flex-col gap-2">
-                <p class="kicker">{c.kicker}</p>
-                <h3 class="text-[clamp(2rem,3.2vw,2.8rem)] leading-none">{c.title}</h3>
-                <p class="text-sm text-[#D8CCB8]">{c.text}</p>
-              </div>
-              <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-cream text-plum transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:rotate-45">
-                <Icon name="arrow-up-right" size={18} stroke={1.8} />
-              </span>
-            </div>
-            <span class="absolute right-7 top-6 font-sans text-xs tabular-nums text-cream/70">0{i + 1}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 2 · collection -->
-  <section aria-labelledby="h-col" class="surface-graphite py-[clamp(72px,10vw,140px)]">
-    <div class="wrap">
-      <SectionHead id="h-col" kicker={H.collection.kicker} title={H.collection.title}>
-        <a href="/productos/" class="btn btn-ghost h-11 px-5" data-magnetic>{H.collection.button} <Icon name="arrow" size={14} /></a>
-      </SectionHead>
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-6 gap-y-12" data-reveal data-list="Inicio">
-        {collection.map((p) => <ProductCard p={p} live={liveOf(catalog, p.slug)} />)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 3 · decants explained (cream break) -->
-  <section id="decants" aria-labelledby="h-dec" class="on-cream surface-cream py-[clamp(72px,10vw,150px)] text-plum">
-    <div class="wrap grid items-center gap-[clamp(40px,7vw,104px)] lg:grid-cols-2">
-      <div class="flex flex-col gap-6">
-        <p class="kicker" data-reveal-self>{H.decants.kicker}</p>
-        <h2 id="h-dec" class="h-section" data-split>{H.decants.title} <em class="text-violet">{H.decants.titleAccent}</em></h2>
-        <p class="max-w-[34rem] leading-relaxed text-[#4A3F52]" data-reveal-self>{H.decants.text}</p>
-        <ol class="mt-2 border-t border-plum/15" data-reveal>
-          {H.decants.steps.map((s, i) => (
-            <li class="flex items-baseline gap-6 border-b border-plum/15 py-5">
-              <span class="font-serif text-2xl text-violet">{String(i + 1).padStart(2, '0')}</span>
-              <span class="flex flex-col gap-1"><strong class="font-semibold">{s.title}</strong><span class="text-sm text-dust">{s.text}</span></span>
-            </li>
-          ))}
-        </ol>
-        <dl class="grid gap-2.5" style={`grid-template-columns:repeat(${H.decants.chips.length},minmax(0,1fr))`} data-reveal>
-          {H.decants.chips.map((c, i) => {
-            const last = i === H.decants.chips.length - 1 && H.decants.chips.length > 1;
-            return <div class:list={['rounded-2xl p-4', last ? 'bg-plum text-cream' : 'bg-cream-2']}><dt class="font-serif text-3xl leading-none">{c.value}</dt><dd class:list={['mt-1 text-xs', last ? 'text-sand' : 'text-dust']}>{c.label}</dd></div>;
-          })}
-        </dl>
-        <a href={DECANTS_URL} class="btn btn-plum btn-fill mt-2 self-start" data-magnetic>{H.decants.button} <Icon name="arrow" size={16} stroke={1.8} /></a>
-      </div>
-      <figure class="relative aspect-[4/5] overflow-hidden rounded-[26px] shadow-[0_50px_100px_-30px_rgb(26_19_32/.45)]" data-clip data-cursor="Ver">
-        <div data-parallax="8" class="absolute inset-x-0 -inset-y-[6%]">
-          <Pic src={H.decants.image} alt={`${H.decants.caption}: ${H.decants.captionDetail}`} widths={[600, 900, 1200]} sizes="(min-width: 1024px) 45vw, 92vw" class="size-full object-cover" />
-        </div>
-        <figcaption class="absolute bottom-5 left-5 flex flex-col rounded-xl bg-cream/92 px-4 py-3 text-sm backdrop-blur"><strong class="font-semibold">{H.decants.caption}</strong><span class="text-dust">{H.decants.captionDetail}</span></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- 6 · promise + manifesto -->
-  <section aria-labelledby="h-trust" class="surface-onyx py-[clamp(72px,10vw,140px)]">
-    <div class="wrap">
-      <h2 id="h-trust" class="sr-only">Por qué comprar en EJH PRIVÉ</h2>
-      <blockquote class="mx-auto mb-[clamp(56px,8vw,96px)] max-w-[22ch] text-center font-serif text-[clamp(2rem,4.4vw,3.8rem)] italic leading-[1.12]">
-        <p data-split>{H.trust.quote}</p>
-      </blockquote>
-      <ul class:list={['grid gap-px overflow-hidden rounded-[22px] bg-cream/10 sm:grid-cols-2', H.trust.items.length >= 4 ? 'lg:grid-cols-4' : H.trust.items.length === 3 ? 'lg:grid-cols-3' : '']} data-reveal>
-        {H.trust.items.map((k, i) => (
-          <li class="flex flex-col gap-10 bg-onyx p-7 transition-colors duration-500 hover:bg-graphite">
-            <span class="flex items-center justify-between text-lilac"><Icon name={k.icon} size={22} stroke={1.4} /><span class="font-sans text-xs tabular-nums text-mist">0{i + 1}</span></span>
-            <span class="flex flex-col gap-1.5"><strong class="font-serif text-2xl font-medium">{k.title}</strong><span class="text-sm text-mist">{k.text}</span></span>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-8 text-center"><a href="/nosotros/" class="link-u inline-block py-2 text-sm font-semibold tracking-[0.06em] text-lilac">{H.trust.link}</a></p>
-    </div>
-  </section>
-
-  <!-- 7 · objections -->
+  <HeroVitrina content={H.hero} products={heroList.length ? heroList : products} catalog={catalog} />
+  <CatalogoHome content={H.collection} products={collection} catalog={catalog} />
+  <Formatos formats={H.formats} decants={H.decants} setImage={H.cta.image} />
+  <Redes />
+  <Historia cta={H.cta} />
+  <Frase trust={H.trust} />
+  <Ventana decants={H.decants} />
+  {star && <Estrella product={star} catalog={catalog} />}
+  <Fila products={collection} catalog={catalog} brands={H.brandList} content={H.collection} />
+  <Galeria products={collection} content={H.brands} brands={H.brandList} />
+  <Trazo />
   {homeFaq.length > 0 && (
-  <section aria-labelledby="h-faq" class="surface-graphite py-[clamp(72px,10vw,128px)]">
-    <div class="wrap grid gap-10 lg:grid-cols-[1fr_1.5fr]">
-      <div class="flex flex-col gap-4">
-        <p class="kicker" data-reveal-self>{H.faq.kicker}</p>
-        <h2 id="h-faq" class="h-section" data-split>{H.faq.title}</h2>
-        <a href="/como-comprar/#faq" class="link-u mt-1 self-start py-2 text-sm text-sand">{H.faq.link}</a>
-      </div>
-      <Faq items={homeFaq} />
-    </div>
-  </section>
-  )}
-
-  <!-- 8 · social networks -->
-  <Socials />
-
-  <!-- 9 · final CTA: deep plum with a lit decant shot fading in from the right -->
-  <section aria-labelledby="h-wa" class="relative isolate overflow-hidden bg-[#160d1d]">
-    <div class="absolute inset-y-0 right-0 -z-10 w-full md:w-[62%]" aria-hidden="true">
-      <Pic src={H.cta.image} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 768px) 62vw, 100vw" loading="lazy"
-        class="size-full object-cover object-[60%_55%] opacity-60 [mask-image:linear-gradient(90deg,transparent,#000_55%)] max-md:opacity-30 max-md:[mask-image:linear-gradient(180deg,transparent,#000_70%)]" />
-    </div>
-    <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(700px_380px_at_12%_20%,rgb(91_58_142/.55),transparent_70%),radial-gradient(600px_320px_at_70%_110%,rgb(201_182_228/.18),transparent_70%)]"></div>
-    <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-[linear-gradient(90deg,transparent,rgb(201_182_228/.45),transparent)]"></div>
-    <div class="grain grain-static pointer-events-none absolute inset-0 -z-10 overflow-hidden"></div>
-    <div class="wrap flex flex-wrap items-center justify-between gap-8 py-[clamp(64px,8vw,112px)]">
-      <div class="flex max-w-[34rem] flex-col gap-4">
-        <p class="kicker" data-reveal-self>{H.cta.kicker}</p>
-        <h2 id="h-wa" class="h-section" data-split>{H.cta.title}</h2>
-        <p class="leading-relaxed text-[#EDE3F7]" data-reveal-self>{H.cta.text}</p>
-        <div class="mt-3 flex flex-wrap gap-3" data-reveal-self>
-          <a href={waLink(H.cta.whatsappMessage)} target="_blank" rel="noopener" class="btn btn-cream btn-fill h-14 px-8" data-magnetic>
-            <Icon name="chat" size={18} /> {H.cta.primary}
-          </a>
-          <a href={DECANTS_URL} class="btn btn-ghost h-14 px-7">{H.cta.secondary}</a>
+    <section class="cubre surface-graphite text-cream" aria-labelledby="h-faq">
+      <div class="wrap grid gap-10 py-[clamp(88px,10vw,140px)] lg:grid-cols-[1fr_1.5fr]">
+        <div class="flex flex-col gap-4">
+          <p class="kicker" data-reveal-self>{H.faq.kicker}</p>
+          <h2 id="h-faq" class="h-section" data-split>{H.faq.title}</h2>
+          <a href="/como-comprar/#faq" class="link-u mt-1 self-start py-2 text-sm text-sand">{H.faq.link}</a>
         </div>
+        <Faq items={homeFaq} />
       </div>
-    </div>
-  </section>
+    </section>
+  )}
+  <Cierre cta={H.cta} products={heroList} />
 </Base>

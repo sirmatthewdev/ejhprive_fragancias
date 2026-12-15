@@ -6,10 +6,11 @@ import { getFamilies, getSettings, photoOf, toneOf } from '../lib/catalog';
 import { discount, money } from '../lib/cart';
 import { liveOf, type Live } from '../lib/cms';
 import { publicStock } from '../lib/stock';
+import { cutoutOf, toneFor } from '../lib/cutouts';
 
-interface Props { p: Product; live?: Live; variant?: 'frasco' | 'decant'; /** the first photo on screen (one per page: on a phone the next ones are below the fold) */
+interface Props { p: Product; live?: Live; variant?: 'frasco' | 'decant'; /** dark text for cream sections */ light?: boolean; /** the first photo on screen (one per page: on a phone the next ones are below the fold) */
   priority?: boolean; headingLevel?: 'h2' | 'h3' }
-const { p, live = liveOf(null, p.slug), variant = 'frasco', priority = false, headingLevel: H = 'h3' } = Astro.props;
+const { p, live = liveOf(null, p.slug), variant = 'frasco', priority = false, headingLevel: H = 'h3', light = false } = Astro.props;
 const decant = variant === 'decant';
 const soldOut = decant ? !live.available['3'] && !live.available['5'] : !live.available['100'];
 const formats = (decant ? ['3', '5'] : ['3', '5', '100']) as FormatId[];
@@ -32,55 +33,82 @@ const info = Object.fromEntries(formats.map((f) => {
 }));
 // what «Agregar» puts in the bag (same thumbnail the product page uses)
 const thumb = (await getImage(photo ? { src: photo, width: 200, height: 250, format: 'webp' } : { src: p.img, width: 200, format: 'webp' })).src;
+// first view: the panel's main photo (bottle with its box); on hover, the bottle alone: the panel's «Foto 2»,
+// else our cut-out on a dark tile in the bottle's tone. With no panel photo the dark tile is the first view.
+const cut = light ? undefined : cutoutOf(p.slug);
+const glow = toneFor(p.slug).glow;
+const hover2 = live.photo2 ?? null;
+const tileFirst = !photo && !!cut;                       // no box photo: the bottle on its tile from the start
+const hoverTile = !hover2 && !!photo && !!cut;           // box photo first, the bottle's tile on hover
+const hoverSrc = hover2 ? (await getImage({ src: hover2, width: 640, height: 800, format: 'webp' })).src
+  : hoverTile ? (await getImage({ src: cut!, width: 480, format: 'webp', quality: 80 })).src : null;
+const hoverCobre = !!hover2;
 const bagItem = { slug: p.slug, name: p.name, brand: p.brand, img: thumb, stock: publicStock(live.stock) };
 ---
 <article class:list={['group/card relative flex flex-col gap-4', soldOut && '[&_img]:grayscale-[.6] [&_img]:opacity-70']}
   data-family={p.family} data-cursor="Ver" data-card data-view={initial === '100' ? 'frasco' : 'decant-off'} data-formats={JSON.stringify(info)} data-fmt={initial} data-bag={JSON.stringify(bagItem)}>
-  <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-graphite ring-1 ring-cream/8">
-    {photo ? (
+  <div class:list={['relative aspect-[4/5] overflow-hidden rounded-2xl ring-1', light ? 'bg-cream-2 ring-plum/10' : 'bg-graphite ring-cream/8']}>
+    {tileFirst ? (
+      <div class="card-tile absolute inset-0" style={`--glow:${glow}`}>
+        <!-- the bottle's own box: clear of the tag (top) and the size chips (bottom), contained, never cropped -->
+        <div class="absolute inset-x-[13%] bottom-[19%] top-[15%]">
+        <Image src={cut!} alt={`${decant ? 'Decants de ' : ''}${p.brand} ${p.name}`} widths={[240, 360, 480]} sizes="(min-width: 1280px) 200px, (min-width: 1024px) 18vw, (min-width: 560px) 32vw, 64vw" format="webp" quality={80} decoding="async"
+          loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined}
+          class="size-full object-contain transition-transform duration-[1400ms] ease-[var(--ease-out-expo)] group-hover/card:scale-[1.05]"
+          transition:name={decant ? undefined : `img-${p.slug}`} />
+        </div>
+      </div>
+    ) : photo ? (
       <Image src={photo} alt={`${decant ? 'Decants de ' : ''}${p.brand} ${p.name}`} width={900} height={1125} widths={[360, 560, 680, 800]} sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, (min-width: 560px) 45vw, 92vw" decoding="async"
         loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined}
         class="absolute inset-0 size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-out-expo)] group-hover/card:scale-[1.06]"
         transition:name={decant ? undefined : `img-${p.slug}`} />
     ) : (
       <Image
-        src={p.img} alt={`${decant ? 'Decants de ' : ''}${p.brand} ${p.name}`} widths={[360, 560, 680, 800]} sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, (min-width: 560px) 45vw, 92vw"
+        src={p.img} alt={`${decant ? 'Decants de ' : ''}${p.brand} ${p.name}`} widths={[360, 560, 680, 800]} sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, (min-width: 560px) 45vw, 92vw" decoding="async"
         loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined}
         class="absolute inset-0 size-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-out-expo)] group-hover/card:scale-[1.06]"
         transition:name={decant ? undefined : `img-${p.slug}`}
       />
     )}
+    <!-- the second view loads on the first hover only (no download or decode while scrolling) -->
+    {hoverSrc && (
+      <div class:list={['card-hover pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 ease-[var(--ease-out-expo)] group-hover/card:opacity-100', hoverTile ? 'card-tile' : light ? 'bg-cream-2' : 'bg-graphite']} style={hoverTile ? `--glow:${glow}` : undefined} aria-hidden="true">
+        {hoverCobre ? <img data-hover-src={hoverSrc} alt="" decoding="async" class="size-full object-cover" />
+          : <div class="absolute inset-x-[13%] bottom-[19%] top-[15%]"><img data-hover-src={hoverSrc} alt="" decoding="async" class="size-full object-contain" /></div>}
+      </div>
+    )}
     <!-- decant view: shown only after picking 3 ml or 5 ml -->
     <div class="card-decant absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_45%,var(--tone),transparent_75%),linear-gradient(180deg,#1a141f,#0b0a0d)]" style={`--tone:${tone}66`} aria-hidden="true">
-      {live.decantPhoto ? <Image src={live.decantPhoto} alt="" width={900} height={1125} widths={[360, 560, 800]} sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, (min-width: 560px) 45vw, 92vw" loading="lazy" decoding="async" class="size-full object-cover" /> : decantImg ? <img src={decantImg} alt="" loading="lazy" decoding="async" class="size-full object-contain p-[12%] drop-shadow-[0_24px_30px_rgb(0_0_0/.55)]" /> : <Image src={p.decant} alt="" widths={[360, 560]} sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, 92vw" loading="lazy"
-        class="size-full object-contain p-[12%] drop-shadow-[0_24px_30px_rgb(0_0_0/.55)]" />}
+      {live.decantPhoto ? <Image src={live.decantPhoto} alt="" width={900} height={1125} widths={[360, 560, 800]} sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, (min-width: 560px) 45vw, 92vw" loading="lazy" decoding="async" class="size-full object-cover" /> : decantImg ? <img src={decantImg} alt="" loading="lazy" decoding="async" class="size-full object-contain p-[12%]" /> : <Image src={p.decant} alt="" widths={[360, 560]} sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, 92vw" loading="lazy" decoding="async"
+        class="size-full object-contain p-[12%]" />}
     </div>
     <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgb(11_10_13/.7))]"></div>
-    {decant && !soldOut && <span class="chip absolute right-3.5 top-3.5 border border-cream/25 bg-onyx/70 text-cream backdrop-blur-md">Decant</span>}
-    {tag && <span class:list={['chip absolute left-3.5 top-3.5 border backdrop-blur-md', soldOut ? 'border-cream/30 bg-onyx/85 text-sand' : off ? 'border-transparent bg-lilac text-plum' : 'border-lilac/35 bg-onyx/70 text-[#E5D9F5]']}>{tag}</span>}
+    {decant && !soldOut && <span class="chip absolute right-3.5 top-3.5 border border-cream/25 bg-onyx/85 text-cream">Decant</span>}
+    {tag && <span class:list={['chip absolute left-3.5 top-3.5 border', soldOut ? 'border-cream/30 bg-onyx/85 text-sand' : off ? 'border-transparent bg-lilac text-plum' : 'border-lilac/35 bg-onyx/85 text-[#E5D9F5]']}>{tag}</span>}
     <div class="absolute inset-x-3.5 bottom-3.5 z-10 flex flex-wrap gap-1.5" role="group" aria-label={`Formato de ${p.name}`}>
       {formats.map((f) => (
         <button type="button" data-chip={f} aria-pressed={String(f === initial && live.available[f])} disabled={!live.available[f]}
-          class="chip h-7 cursor-pointer border border-cream/20 bg-onyx/60 px-2.5 text-[11px] text-cream backdrop-blur-md transition-colors duration-300 hover:border-cream/60 aria-pressed:border-cream aria-pressed:bg-cream aria-pressed:text-plum disabled:cursor-not-allowed disabled:border-cream/10 disabled:text-cream/40 disabled:line-through">
+          class="chip h-9 cursor-pointer md:h-7 border border-cream/20 bg-onyx/80 px-2.5 text-[12.5px] font-medium text-cream transition-colors duration-300 hover:border-cream/60 aria-pressed:border-cream aria-pressed:bg-cream aria-pressed:text-plum disabled:cursor-not-allowed disabled:border-cream/10 disabled:text-cream/40 disabled:line-through">
           {f} ml{!live.available[f] && <span class="sr-only"> (agotado)</span>}
         </button>
       ))}
     </div>
   </div>
   <div class="flex flex-col gap-1.5">
-    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-lilac">{p.brand}</p>
-    <H class="text-[1.65rem] leading-[1.08]">
+    <p class:list={['text-[12.5px] font-medium', light ? 'text-violet' : 'text-lilac']}>{p.brand}</p>
+    <H class="text-[15px] leading-[1.25] tracking-[-0.01em]">
       <a href={hrefOf(initial)} data-card-link class="after:absolute after:inset-0 after:content-['']">{decant ? `Decant ${p.name}` : p.name}</a>
     </H>
-    <p class="text-[13px] text-mist">{p.accord}</p>
-    <div class="mt-1.5 flex items-center justify-between border-t border-cream/10 pt-3">
+    <p class:list={['text-[12.5px]', light ? 'text-dust' : 'text-mist']}>{p.accord}</p>
+    <div class:list={['mt-1.5 flex items-center justify-between border-t pt-3', light ? 'border-plum/15' : 'border-cream/10']}>
       <p class="flex items-baseline gap-2 text-sm">
-        <span class="text-mist" data-card-from>{initial !== '100' ? 'Desde' : ''}</span>
-        <span class:list={['font-semibold', off && 'text-lilac']} data-card-price>{money(from.price)}</span>
+        <span class:list={[light ? 'text-dust' : 'text-mist']} data-card-from>{initial !== '100' ? 'Desde' : ''}</span>
+        <span class:list={['text-[14px]', off && (light ? 'text-violet' : 'text-lilac')]} data-card-price>{money(from.price)}</span>
         <s class="text-xs text-mist" data-card-regular>{off ? money(from.regular) : ''}</s>
       </p>
       <button type="button" data-card-add disabled={!live.available[initial]} aria-label={`Agregar ${p.name} a la bolsa`}
-        class="relative z-10 flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-cream/25 px-3.5 text-[13px] text-cream transition-colors duration-300 hover:border-cream hover:bg-cream hover:text-plum disabled:cursor-not-allowed disabled:border-cream/10 disabled:bg-transparent disabled:text-cream/40">
+        class:list={['relative z-10 flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-colors duration-300 disabled:cursor-not-allowed disabled:bg-transparent', light ? 'border-plum/25 text-plum hover:border-plum hover:bg-plum hover:text-cream disabled:border-plum/10 disabled:text-plum/40' : 'border-cream/25 text-cream hover:border-cream hover:bg-cream hover:text-plum disabled:border-cream/10 disabled:text-cream/40']}>
         <Icon name="bag" size={14} /><span data-card-add-label>{live.available[initial] ? 'Agregar' : 'Agotado'}</span>
       </button>
     </div>
@@ -88,6 +116,14 @@ const bagItem = { slug: p.slug, name: p.name, brand: p.brand, img: thumb, stock:
 </article>
 
 <style>
+  /* dark tile, a low glow in the bottle's colour behind it and a soft floor shadow painted in
+     (no drop-shadow filter on the bottle: it was re-rasterised on every frame while the catalogue sheet moved) */
+  .card-tile {
+    background:
+      radial-gradient(60% 46% at 50% 56%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 72%),
+      radial-gradient(40% 7% at 50% 82%, rgb(0 0 0 / .7), transparent 80%),
+      linear-gradient(180deg, #16131a, #0c0b0f);
+  }
   .card-decant { opacity: 0; transition: opacity .7s var(--ease-out-expo); }
   .card-decant :global(img) { transform: scale(.94); transition: transform .9s var(--ease-out-expo); }
   [data-view='decant'] .card-decant { opacity: 1; }
@@ -108,6 +144,12 @@ const bagItem = { slug: p.slug, name: p.name, brand: p.brand, img: thumb, stock:
   // one delegated listener for every card on every page
   if (!(window as any).__ejhCards) {
     (window as any).__ejhCards = true;
+    // second view: fetched when the pointer first reaches a card (mouse only)
+    document.addEventListener('pointerover', (e) => {
+      if ((e as PointerEvent).pointerType !== 'mouse') return;
+      const img = (e.target as Element).closest?.('[data-card]')?.querySelector<HTMLImageElement>('img[data-hover-src]');
+      if (img && !img.src) img.src = img.dataset.hoverSrc!;
+    }, { passive: true });
     document.addEventListener('click', async (e) => {
       const add = (e.target as Element).closest<HTMLButtonElement>('[data-card-add]');
       if (add) {

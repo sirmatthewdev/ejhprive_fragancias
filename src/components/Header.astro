@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Icon from './ui/Icon.astro';
 import Logo from './ui/Logo.astro';
+import { cutoutOf } from '../lib/cutouts';
 import CartButton from './islands/CartButton';
 import { NAV } from '../config/site';
 import { productUrl, GENDERS } from '../data/products';
@@ -20,14 +21,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 <header
   data-header
   data-overlay={overlay ? '' : undefined}
-  class="group/h fixed inset-x-0 top-0 z-50 text-cream transition-transform duration-700 ease-[var(--ease-out-expo)] data-[hidden]:-translate-y-full"
+  class="group/h fixed inset-x-0 top-0 z-50 text-cream"
 >
   <a href="#contenido" class="sr-only-focusable absolute left-4 top-2 z-10 rounded-full bg-cream px-4 py-2 text-sm font-semibold text-plum">Saltar al contenido</a>
 
   <!-- announcement collapses once the page scrolls -->
   <div class="grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 group-data-[scrolled]/h:grid-rows-[0fr]">
     <div class="overflow-hidden">
-      <p class="flex h-9 items-center justify-center gap-5 border-b border-cream/[0.07] bg-ink/55 text-[10.5px] font-medium uppercase tracking-[0.22em] text-sand backdrop-blur-xl backdrop-saturate-150">
+      <p class="flex h-9 items-center justify-center gap-5 border-b border-cream/[0.07] bg-ink/90 text-[12.5px] font-medium text-sand">
         <span>Decants de 3 y 5 ml</span>
         <span class="hidden text-[8px] text-lilac/80 sm:inline" aria-hidden="true">✦</span>
         <span class="hidden sm:inline">Fragancias 100% originales</span>
@@ -37,7 +38,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     </div>
   </div>
 
-  <div class="relative border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-500 group-data-[scrolled]/h:border-cream/10 group-data-[scrolled]/h:bg-onyx/80 group-data-[scrolled]/h:backdrop-blur-xl group-[:not([data-overlay])]/h:bg-onyx group-[:not([data-overlay])]/h:border-cream/10">
+  <!-- the bar: full width at the top; once the page scrolls it floats, inset on every side, rounded and translucent -->
+  <div class="topo-barra relative">
     <div class="wrap grid h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-4">
       <div class="flex items-center">
         <button type="button" data-menu-open class="-ml-2.5 flex size-11 items-center justify-center lg:hidden" aria-label="Abrir menú" aria-controls="menu-m" aria-expanded="false">
@@ -50,13 +52,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
                 <a
                   href={n.href}
                   aria-current={isActive(n.href) ? 'page' : undefined}
-                  class="link-u mx-3 inline-flex items-center gap-1 py-2 text-[13.5px] tracking-[0.02em] text-sand transition-colors hover:text-cream aria-[current=page]:text-cream"
+                  class="link-u mx-3 inline-flex items-center gap-1 py-2 text-[14px] text-sand transition-colors hover:text-cream aria-[current=page]:text-cream"
                 >
                   {n.label}
                   {n.label === 'Productos' && <Icon name="chevron" size={12} stroke={2} class="transition-transform duration-500 group-hover/mega:rotate-180" />}
                 </a>
                 {n.label === 'Productos' && (
-                  <div class="mega invisible absolute inset-x-0 top-full -translate-y-2 border-y border-cream/10 bg-graphite/95 opacity-0 shadow-[0_40px_80px_rgb(0_0_0/.55)] backdrop-blur-xl transition-[opacity,transform,visibility] duration-500 ease-[var(--ease-out-expo)] group-hover/mega:visible group-hover/mega:translate-y-0 group-hover/mega:opacity-100 group-focus-within/mega:visible group-focus-within/mega:translate-y-0 group-focus-within/mega:opacity-100">
+                  <div class="mega invisible absolute inset-x-0 top-full -translate-y-2 border-y border-cream/10 bg-graphite opacity-0 shadow-[0_40px_80px_rgb(0_0_0/.55)] transition-[opacity,transform,visibility] duration-500 ease-[var(--ease-out-expo)] group-hover/mega:visible group-hover/mega:translate-y-0 group-hover/mega:opacity-100 group-focus-within/mega:visible group-focus-within/mega:translate-y-0 group-focus-within/mega:opacity-100">
                     <div class="wrap grid grid-cols-[1fr_1fr_0.8fr_2.2fr] gap-10 py-10">
                       <div class="flex flex-col gap-3">
                         <p class="kicker">Formato</p>
@@ -72,15 +74,20 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
                         <p class="kicker">Para</p>
                         {GENDERS.map((g) => <a class="link-u self-start text-[15px] text-sand hover:text-cream" href={audienceUrl(g.id)}>{g.label}</a>)}
                       </div>
-                      <ul class="grid grid-cols-2 gap-x-3 gap-y-1">
+                      <ul class="grid grid-cols-2 content-start gap-x-3 gap-y-1">
                         {products.map((p) => (
                           <li>
                             <a href={productUrl(p)} class="group/t flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-cream/5">
-                              {photoOf(p, liveOf(catalog, p.slug), page)
-                                ? <Image src={photoOf(p, liveOf(catalog, p.slug), page)!} alt="" width={192} height={240} loading="lazy" class="h-15 w-12 rounded-lg object-cover" />
-                                : <Image src={p.img} alt="" width={96} height={120} class="h-15 w-12 rounded-lg object-cover" />}
+                              <!-- each bottle on a light tile: our cut-out when there is one (some photos have their own dark backdrop) -->
+                              <span class="relative h-15 w-12 shrink-0 overflow-hidden rounded-lg bg-[#f6f4f1] [&>img:not(.absolute)]:size-full [&>img:not(.absolute)]:object-cover">
+                                {cutoutOf(p.slug)
+                                  ? <Image src={cutoutOf(p.slug)!} alt="" height={120} loading="lazy" format="webp" class="absolute inset-0 size-full object-contain p-[5px]" />
+                                  : photoOf(p, liveOf(catalog, p.slug), page)
+                                  ? <Image src={photoOf(p, liveOf(catalog, p.slug), page)!} alt="" width={192} height={240} loading="lazy" format="webp" class="size-full object-cover" />
+                                  : <Image src={p.img} alt="" width={96} height={120} loading="lazy" format="webp" class="size-full object-cover" />}
+                              </span>
                               <span class="flex min-w-0 flex-col">
-                                <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-lilac">{p.brand}</span>
+                                <span class="text-[12.5px] font-medium text-lilac">{p.brand}</span>
                                 <span class="font-serif text-lg leading-tight">{p.name}</span>
                               </span>
                             </a>
@@ -100,7 +107,6 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
       <div class="flex items-center justify-end gap-0.5">
         <button type="button" class="flex size-11 items-center justify-center" aria-label="Buscar fragancias" aria-haspopup="dialog" aria-controls="search" data-search-open><Icon name="search" size={20} stroke={1.5} /></button>
-        <a href="/cuenta/" rel="nofollow" class="hidden size-11 items-center justify-center sm:flex" aria-label="Acceso al panel"><Icon name="user" size={20} stroke={1.5} /></a>
         <CartButton client:idle />
       </div>
     </div>
@@ -125,6 +131,18 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 </dialog>
 
 <style>
+  .topo-barra {
+    border: 1px solid transparent; border-width: 0 0 1px;
+    transition: margin .6s var(--ease-out-expo), border-radius .6s var(--ease-out-expo), background-color .45s, border-color .45s, box-shadow .45s;
+  }
+  :global([data-header]:not([data-overlay])) .topo-barra { background: var(--color-onyx); border-color: rgb(241 232 216 / .1); }
+  /* scrolled: floating, with a margin all round, rounded, see-through (no blur: it would be redrawn on every scroll frame) */
+  :global([data-header][data-scrolled]) .topo-barra {
+    margin: 10px clamp(10px, 2vw, 28px) 0; border-width: 1px; border-radius: 20px;
+    background: rgb(16 13 20 / .86); border-color: rgb(241 232 216 / .12);
+    box-shadow: 0 14px 40px -16px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .05);
+  }
+  :global([data-header][data-scrolled]) .mega { margin-top: 8px; border-radius: 20px; border: 1px solid rgb(241 232 216 / .1); }
   /* close the mega menu with a short grace period so a diagonal move toward the panel doesn't drop it */
   .mega { transition-delay: 280ms; }
   :global(.group\/mega:hover) .mega, :global(.group\/mega:focus-within) .mega { transition-delay: 0ms; }
@@ -134,17 +152,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 </style>
 
 <script>
-  // Header: solid after scrolling, hides on scroll down, returns on scroll up. Re-binds after each view transition.
+  // Header: always in view; after a little scroll it turns into the floating bar. Re-binds after each view transition.
   function initHeader() {
     const h = document.querySelector<HTMLElement>('[data-header]');
     if (!h) return;
-    let last = window.scrollY;
     const onScroll = () => {
-      const y = window.scrollY;
-      h.toggleAttribute('data-scrolled', y > 24);
-      h.toggleAttribute('data-hidden', y > 320 && y > last + 4 && !h.matches(':focus-within'));
-      if (y < last - 4) h.removeAttribute('data-hidden');
-      last = y;
+      const s = window.scrollY > 24;
+      if (s !== h.hasAttribute('data-scrolled')) h.toggleAttribute('data-scrolled', s);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

@@ -1,0 +1,219 @@
+---
+/**
+ * «Del frasco a tu puerta»: a luminous trail (an original render, scripts/estela.mjs, in the EJH palette) that the
+ * scroll climbs; a flag goes up at each step of an order and the card on the left switches to it. When there are
+ * real testimonials (src/data/testimonios.ts) each card also carries one. Same facts as /como-comprar/
+ * (src/config/site.ts → SHIPPING), so they can't disagree.
+ */
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import estela from '../../assets/img/estela.webp';
+import { SHIPPING, waLink } from '../../config/site';
+import { TESTIMONIOS } from '../../data/testimonios';
+import { products, productUrl } from '../../data/products';
+
+const S = SHIPPING;
+const STEPS = [
+  { tag: 'Eliges', title: 'Elige tu perfume', text: 'Explora la colección y elige formato: decant de 3 ml, 5 ml o frasco de 100 ml.', accion: ['Ver la colección', '/productos/'] },
+  { tag: 'Tu bolsa', title: 'Arma tu pedido', text: 'Combina frascos de 100 ml y decants de 3 y 5 ml en tu bolsa.', accion: ['Ver los decants', '/decants/'] },
+  { tag: 'WhatsApp', title: 'Confirma por WhatsApp', text: 'Te confirmamos precio y costo de envío antes de que pagues.', accion: ['Escribirnos', waLink('Hola, quiero hacer un pedido en EJH PRIVÉ.')] },
+  { tag: 'Pago', title: 'Paga como prefieras', text: 'Yape, Plin o transferencia bancaria. Te enviamos los datos por WhatsApp.', accion: ['Pagos y envíos', '/como-comprar/#pagos'] },
+  { tag: '24–48 h', title: 'Lo preparamos', text: 'En 24 a 48 horas hábiles. Los decants se fraccionan del frasco original, sellados y con lote.', accion: ['Cómo comprar', '/como-comprar/'] },
+  { tag: S.carrier, title: 'En camino', text: `Con ${S.carrier} en ${S.transitDays[0]} a ${S.transitDays[1]} días más, con número de seguimiento. Gratis en compras de más de S/ ${S.freeOver}.`, accion: ['Ver envíos', '/como-comprar/#pagos'] },
+  { tag: 'Tu firma', title: 'Recíbelo', text: 'Tu perfume llega protegido, listo para estrenar.', accion: ['Explorar la colección', '/productos/'] },
+].map((s, i) => {
+  const t = TESTIMONIOS[i];
+  const p = t?.producto ? products.find((x) => x.slug === t.producto) : undefined;
+  const ini = t ? t.nombre.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() : '';
+  return { ...s, t, ini, usa: p ? { label: `Usa: ${p.brand} ${p.name}`, href: productUrl(p) } : null };
+});
+
+// the trail: the same curve the image was rendered on (scripts/estela.mjs → Y), in its 1800×1200 box
+const W = 1800, H = 1200;
+const Y = (t: number) => 1040 - t ** 1.08 * 750 - Math.sin(t * Math.PI * 2) * 14;
+const pts = Array.from({ length: 41 }, (_, i) => { const t = i / 40; return [20 + t * 1522, Y(t)]; });
+let d = `M${pts[0][0]},${pts[0][1].toFixed(1)}`;
+for (let i = 0; i < pts.length - 1; i++) {
+  const a = pts[i - 1] ?? pts[i], b = pts[i], c = pts[i + 1], e = pts[i + 2] ?? c;
+  d += ` C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)},${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)},${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`;
+}
+---
+<section class="escena cubre trazo text-cream" aria-labelledby="h-trazo" data-trazo data-steps={STEPS.length}>
+  <div class="escena__palco">
+    <div class="trazo__montanha" aria-hidden="true">
+      <Image src={estela} alt="" widths={[900, 1400, 1800]} sizes="(max-width: 767px) 100vw, 72vw" quality={78} format="webp" class="trazo__foto" loading="lazy" decoding="async" />
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" class="trazo__svg" data-trilha>
+        <path d={d} class="trilha__fundo" />
+        <path d={d} class="trilha__brilho" data-trilha-brilho />
+        <path d={d} class="trilha__acesa" data-trilha-acesa />
+        <g data-bandeiras></g>
+        <g class="trilha__luz" data-trilha-luz><circle r="26" opacity=".1" /><circle r="15" opacity=".22" /><circle r="7" /></g>
+      </svg>
+      <div class="trazo__etiquetas" data-etiquetas></div>
+    </div>
+
+    <div class="trazo__lado">
+      <p class="text-[13px] font-medium text-lilac">Cómo comprar · el camino</p>
+      <h2 id="h-trazo" class="font-serif text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[.96] tracking-[-0.03em]" data-split>Del frasco <br />a tu puerta.</h2>
+      <p class="trazo__nota">{TESTIMONIOS.length ? 'Con lo que nos cuentan nuestros clientes.' : 'Envíos a todo el Perú, con seguimiento.'}</p>
+      <div class="trazo__cartoes" data-cartoes aria-live="polite">
+        <article class="cartao is-ativo" data-base>
+          <p class="cartao__alt">Todo el Perú</p>
+          <p class="cartao__frase">Baja y sigue el camino de tu pedido: cada bandera es un paso, desde que eliges tu perfume hasta que lo tienes en tus manos.</p>
+        </article>
+        {STEPS.map((s, i) => (
+          <article class="cartao" data-cartao>
+            <div class="cartao__topo"><span>Paso {i + 1} de {STEPS.length}</span><span>{s.tag}</span></div>
+            <p class="cartao__titulo">{s.title}</p>
+            <p class="cartao__frase">{s.text}</p>
+            {s.t && (
+              <>
+                <blockquote class="cartao__cita">“{s.t.texto}”</blockquote>
+                <p class="cartao__quem"><span class="cartao__ini" aria-hidden="true">{s.ini}</span><span>{s.t.nombre}<br /><span class="opacity-60">{s.t.lugar}</span></span></p>
+              </>
+            )}
+            {s.usa
+              ? <a class="cartao__usou" href={s.usa.href}>{s.usa.label} <Icon name="arrow" size={11} /></a>
+              : <a class="cartao__usou" href={s.accion[1]} {...(s.accion[1].startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{s.accion[0]} <Icon name="arrow" size={11} /></a>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* the stage stays while the trail is climbed: 7 steps need room */
+  .trazo { --largo: 300svh; background: rgb(11 9 14); }
+  .trazo__montanha { position: absolute; bottom: 0; right: -2vw; aspect-ratio: 3 / 2; width: min(72vw, 150svh - 105px); }
+  .trazo__foto { width: 100%; height: 100%; object-fit: cover; opacity: .68; /* the trail stays a backdrop: line, flags and cards read first */
+    -webkit-mask: linear-gradient(90deg, #0000 0%, #000 22%), linear-gradient(#0000 0%, #000 12% 78%, #0000 100%); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, #0000 0%, #000 22%) intersect, linear-gradient(#0000 0%, #000 12% 78%, #0000 100%); }
+  .trazo__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .trilha__fundo { fill: none; stroke: rgb(241 232 216 / .14); stroke-width: 1.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  /* the lit line is dashed by its length in drawing units, so its stroke must scale with the drawing (with
+     non-scaling-stroke the dashes are measured in screen pixels and the line runs ahead of the light).
+     --e: drawing units per screen pixel. Glow = a wide faint stroke: an SVG filter was repainted on every scroll frame */
+  .trilha__acesa, .trilha__brilho { fill: none; stroke: var(--color-cream); stroke-linecap: round; stroke-width: calc(2.4px * var(--e, 1.7)); }
+  .trilha__brilho { stroke-width: calc(9px * var(--e, 1.7)); opacity: .14; }
+  .trilha__luz { fill: var(--color-cream); }
+  .trazo__svg :global(.bandeira) { opacity: 0; transform-box: fill-box; transform-origin: 0 100%; scale: 1 0; transition: scale .5s cubic-bezier(.34, 1.56, .64, 1), opacity .2s; }
+  .trazo__svg :global(.bandeira.is-on) { opacity: 1; scale: 1; }
+  .trazo__svg :global(.bandeira__mastro) { stroke: var(--color-cream); stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+  .trazo__svg :global(.bandeira__pano) { fill: var(--color-cream); }
+  .trazo__svg :global(.bandeira--cume .bandeira__pano) { fill: var(--color-lilac); }
+  .trazo__etiquetas { position: absolute; inset: 0; pointer-events: none; }
+  .trazo__etiquetas :global(.etq) { position: absolute; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--color-cream); color: var(--color-plum); font: 600 12px/24px var(--font-sans); white-space: nowrap;
+    opacity: 0; scale: .6; translate: -50% calc(-100% - 8px); transform-origin: 50% 100%; transition: opacity .3s, scale .45s cubic-bezier(.34, 1.56, .64, 1) .12s; }
+  .trazo__etiquetas :global(.etq.is-on) { opacity: 1; scale: 1; }
+  .trazo__etiquetas :global(.etq--cume) { background: var(--color-lilac); translate: 12px calc(-100% - 8px); }
+
+  .trazo__lado { position: absolute; top: 50%; translate: 0 -50%; left: max(clamp(16px, 4vw, 40px), calc((100vw - var(--container-site)) / 2 + clamp(16px, 4vw, 40px)));
+    display: flex; flex-direction: column; gap: 16px; width: min(400px, 34vw); z-index: 1; }
+  .trazo__nota { padding-bottom: 18px; border-bottom: 1px solid rgb(241 232 216 / .12); font-size: 13px; color: rgb(241 232 216 / .7); }
+  .trazo__cartoes { position: relative; min-height: 250px; }
+  .cartao { position: absolute; inset: 0 0 auto; padding: 18px; border-radius: 14px; background: rgb(24 18 30 / .94); box-shadow: inset 0 0 0 1px rgb(241 232 216 / .1);
+    opacity: 0; translate: 0 18px; pointer-events: none; transition: opacity .45s var(--ease-out-expo), translate .6s var(--ease-out-expo); }
+  .cartao.is-ativo { opacity: 1; translate: 0; pointer-events: auto; }
+  .cartao.is-saindo { opacity: 0; translate: 0 -14px; transition-duration: .3s; }
+  .cartao__topo { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: rgb(241 232 216 / .66); }
+  .cartao__alt { text-align: right; font-size: 12px; color: rgb(241 232 216 / .66); }
+  .cartao__titulo { margin-top: 10px; font-family: var(--font-serif); font-size: 1.45rem; line-height: 1.1; }
+  .cartao__frase { margin-top: 8px; font-size: 15.5px; line-height: 1.5; color: #ddd2c2; }
+  [data-base] .cartao__frase { font-size: 17px; line-height: 1.45; color: var(--color-cream); }
+  .cartao__cita { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgb(241 232 216 / .1); font-size: 16px; line-height: 1.45; }
+  .cartao__quem { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; line-height: 1.3; }
+  .cartao__ini { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgb(201 182 228 / .18); color: var(--color-lilac); font-size: 12px; font-weight: 600; }
+  .cartao__usou { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-top: 14px; padding: 0 12px; border-radius: 999px; background: rgb(241 232 216 / .1); font-size: 12px; transition: background-color .3s; }
+  .cartao__usou:hover { background: rgb(241 232 216 / .22); }
+
+  @media (max-width: 767px) {
+    .trazo { --largo: 240svh; }
+    .trazo__lado { top: 92px; left: clamp(16px, 4vw, 40px); right: clamp(16px, 4vw, 40px); translate: none; width: auto; gap: 12px; }
+    .trazo__cartoes { min-height: 215px; }
+    .cartao__frase { font-size: 14.5px; }
+    .trazo__montanha { width: calc(100vw - 2 * clamp(16px, 4vw, 40px)); right: clamp(16px, 4vw, 40px); }
+    .trazo__etiquetas :global(.etq--cume) { translate: calc(-100% - 12px) calc(-100% - 8px); }
+    .trazo__etiquetas :global(.etq.is-on:not(.is-atual)) { opacity: 0; scale: .85; }
+  }
+</style>
+
+<script>
+  import { gsap, onScene, reduced, ScrollTrigger } from '../../lib/motion';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag: string, attrs: Record<string, string | number>) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  };
+
+  onScene('trazo', () => {
+    const root = document.querySelector<HTMLElement>('[data-trazo]');
+    if (!root) return;
+    const svg = root.querySelector<SVGSVGElement>('[data-trilha]')!;
+    const lit = root.querySelector<SVGPathElement>('[data-trilha-acesa]')!;
+    const glow = root.querySelector<SVGPathElement>('[data-trilha-brilho]')!;
+    const dot = root.querySelector<SVGGElement>('[data-trilha-luz]')!;
+    const flagsG = root.querySelector<SVGGElement>('[data-bandeiras]')!;
+    const labels = root.querySelector<HTMLElement>('[data-etiquetas]')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-cartao]')];
+    const base = root.querySelector<HTMLElement>('[data-base]')!;
+    const tags = cards.map((c) => c.querySelector('.cartao__topo span:last-child')?.textContent ?? '');
+    const [, , W, H] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+    const L = lit.getTotalLength();
+    for (const x of [lit, glow]) { x.style.strokeDasharray = `${L} ${L}`; x.style.strokeDashoffset = `${L}`; }
+    // the trail's points, measured once: asking the path for a point on every frame is slow
+    const N = 400, tabla = Array.from({ length: N + 1 }, (_, i) => { const q = lit.getPointAtLength((i / N) * L); return [q.x, q.y]; });
+    const punto = (len: number) => {
+      const f = Math.min(N, Math.max(0, (len / L) * N)), i = Math.min(N - 1, Math.floor(f)), k = f - i, a = tabla[i], b = tabla[i + 1];
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    };
+    const escala = new ResizeObserver(() => { if (svg.clientWidth) svg.style.setProperty('--e', (W / svg.clientWidth).toFixed(3)); });
+    escala.observe(svg);
+    flagsG.replaceChildren(); labels.replaceChildren();
+    // flags along the trail, the last one on the summit
+    const flags = cards.map((_, i) => {
+      const at = (0.1 + (i / (cards.length - 1)) * 0.9) * L;
+      const pt = lit.getPointAtLength(at), last = i === cards.length - 1;
+      const g = el('g', { class: `bandeira${last ? ' bandeira--cume' : ''}`, transform: `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})` });
+      g.append(el('line', { x1: 0, y1: 0, x2: 0, y2: -64, class: 'bandeira__mastro' }));
+      g.append(el('path', { d: 'M0,-80 C5,-72 9,-67 9,-62 A9,9 0 1 1 -9,-62 C-9,-67 -5,-72 0,-80 Z', class: 'bandeira__pano' }));
+      flagsG.append(g);
+      const tag = document.createElement('span');
+      tag.className = `etq${last ? ' etq--cume' : ''}`; tag.textContent = tags[i];
+      tag.style.left = `${(pt.x / W) * 100}%`; tag.style.top = `${((pt.y - 80) / H) * 100}%`;
+      labels.append(tag);
+      return { g, tag, at };
+    });
+    let active: HTMLElement = base, step = -2;
+    const swap = (c: HTMLElement) => {
+      if (c === active) return;
+      const prev = active;
+      prev.classList.remove('is-ativo'); prev.classList.add('is-saindo');
+      setTimeout(() => prev.classList.remove('is-saindo'), 320);
+      c.classList.add('is-ativo'); active = c;
+    };
+    const draw = (p: number) => {
+      const len = p * L;
+      lit.style.strokeDashoffset = glow.style.strokeDashoffset = `${(L - len).toFixed(1)}`;
+      const [x, y] = punto(len);
+      dot.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      dot.style.opacity = String(+(p > 0.002));
+      let s = -1;
+      flags.forEach((f, i) => { if (len >= f.at - 0.5) s = i; });
+      if (s === step) return;
+      step = s;
+      flags.forEach((f, i) => { f.g.classList.toggle('is-on', i <= s); f.tag.classList.toggle('is-on', i <= s); f.tag.classList.toggle('is-atual', i === s); });
+      swap(s >= 0 ? cards[s] : base);
+    };
+    draw(0);
+    if (reduced()) { draw(1); return () => escala.disconnect(); }
+    const k = { p: 0 };
+    // the climb ends on the summit just before the next sheet starts to rise over the stage (--cubre)
+    const cubre = () => root.offsetHeight - parseFloat(getComputedStyle(root).getPropertyValue('--largo')) / 100 * innerHeight;
+    const st = ScrollTrigger.create({ trigger: root, start: 'top top', end: () => `bottom-=${Math.round(cubre())} bottom`, invalidateOnRefresh: true,
+      onUpdate: (t) => gsap.to(k, { p: Math.min(1, t.progress / 0.92), duration: 0.35, ease: 'ejh-out', overwrite: true, onUpdate: () => draw(k.p) }) });
+    return () => { st.kill(); gsap.killTweensOf(k); escala.disconnect(); };
+  });
+</script>
