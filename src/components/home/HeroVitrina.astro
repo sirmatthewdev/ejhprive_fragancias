@@ -15,6 +15,7 @@ import { getImage } from 'astro:assets';
 import { productUrl, type FormatId, type Product } from '../../data/products';
 import type { HomeContent } from '../../lib/home';
 import { liveOf, type Live } from '../../lib/cms';
+import { getSettings, photoOf } from '../../lib/catalog';
 import { money } from '../../lib/cart';
 import { publicStock } from '../../lib/stock';
 import { CUT, cutoutOf, notesOf, worldFor } from '../../lib/cutouts';
@@ -64,6 +65,7 @@ const BORDE: Record<string, [number, number, number]> = {
 const FORMATS: FormatId[] = ['3', '5', '100'];
 const fondoSrc = (await getImage({ src: fondoBase, width: 1920, format: 'webp', quality: 70 })).src; // darkened and tinted: 70 is plenty
 const list = products.slice(0, 5);
+const { page } = await getSettings();
 const join = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} y ${a.at(-1)}` : a[0] ?? '');
 const items = await Promise.all(list.map(async (p) => {
   const live = liveOf(catalog, p.slug);
@@ -71,6 +73,9 @@ const items = await Promise.all(list.map(async (p) => {
   const m = mundoOf(p.slug);
   const first: FormatId = live.available['100'] ? '100' : live.available['5'] ? '5' : live.available['3'] ? '3' : '100';
   const src = async (img: ImageMetadata | undefined, width: number) => (img ? (await getImage({ src: img, width, format: 'webp', quality: 78 })).src : '');
+  // without a cut-out: the photo uploaded in the panel, else the built-in one (4:5)
+  const subida = photoOf(p, live, page);
+  const foto = async (width: number) => (subida ? (await getImage({ src: subida, width, height: width * 1.25, format: 'webp' })).src : src(p.img, width));
   const ref = REF ? REF_SET[p.slug] : undefined;
   const esc = escenaHero(p.slug), fondo = fondoDe(p.slug);
   const notes: (ImageMetadata | undefined)[] = notesOf(p.slug);
@@ -78,9 +83,9 @@ const items = await Promise.all(list.map(async (p) => {
   const kDe = (i: 0 | 1) => { const x = esc?.frente[i]; return x ? (x.peso * Math.sqrt(x.img.width / x.img.height)).toFixed(2) : '1'; };
   return {
     p, m, first, live, url: productUrl(p),
-    frasco: cut ? (await getImage({ src: cut, width: CUT.width(cut), format: CUT.format, quality: CUT.quality })).src : await src(p.img, 720),
+    frasco: cut ? (await getImage({ src: cut, width: CUT.width(cut), format: CUT.format, quality: CUT.quality })).src : await foto(720),
     recorte: !!cut,
-    mini: cut ? await src(cut, 120) : await src(p.img, 120),
+    mini: cut ? await src(cut, 120) : await foto(120),
     escena: fondo ? (await getImage({ src: fondo, width: 1920, format: 'webp', quality: 70 })).src : fondoSrc, tono: fondo ? null : tonoDe(p.slug),
     sueltas: ref?.sueltas ?? esc ? [await src(esc.frente[0].img, 240), await src(esc.frente[1].img, 240)] : [await src(notes[2] ?? notes[0], 240), await src(notes[3] ?? notes[1], 240)],
     kSuelta: ref ? ['1', '1'] : [kDe(0), kDe(1)],
@@ -113,7 +118,7 @@ const items = await Promise.all(list.map(async (p) => {
       p.notes.top.length ? `Salida: ${join(p.notes.top.slice(0, 3)).toLowerCase()}` : '',
       p.notes.base.length ? `Fondo: ${join(p.notes.base.slice(0, 2)).toLowerCase()} · 100 ml` : '',
     ].filter(Boolean),
-    bag: { slug: p.slug, name: p.name, brand: p.brand, img: await src(p.img, 200), stock: publicStock(live.stock) },
+    bag: { slug: p.slug, name: p.name, brand: p.brand, img: await foto(200), stock: publicStock(live.stock) },
     formats: Object.fromEntries(FORMATS.map((f) => [f, { price: live.prices[f].price, label: money(live.prices[f].price), ok: live.available[f], href: f === '100' ? productUrl(p) : `${productUrl(p)}?formato=${f}` }])),
   };
 }));

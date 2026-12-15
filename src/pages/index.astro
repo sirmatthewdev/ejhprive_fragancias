@@ -33,10 +33,12 @@ const bySlug = (s: string) => products.find((p) => p.slug === s);
 // «Productos a mostrar» in the panel, else every visible product
 const picked = H.collection.slugs.map(bySlug).filter((p) => !!p);
 const collection = picked.length ? picked : products;
-// hero: the five house picks, each with its own world; if some are hidden or missing, the panel's scenes fill in
+// hero: «Perfumes de la portada» from the panel first, in its order, then the house five until there are five.
+// A fill-in needs a clean cut-out; one picked in the panel may also come with just its photo.
 const HERO = ['9-pm', 'khamrah', 'odyssey-mandarin-sky', 'liquid-brun', 'yara-pink'];
-const sceneFirst = [...HERO.map(bySlug), ...H.hero.scenes.map(bySlug), ...products].filter((p) => !!p);
-const heroList = [...new Map(sceneFirst.filter((p) => cutoutOf(p.slug)).map((p) => [p.slug, p])).values()].slice(0, HERO.length);
+const chosen = H.hero.scenes.map(bySlug).filter((p) => !!p && (!!cutoutOf(p.slug) || !!liveOf(catalog, p.slug).photo));
+const fill = [...HERO.map(bySlug), ...products].filter((p) => !!p && !!cutoutOf(p.slug));
+const heroList = [...new Map([...chosen, ...fill].map((p) => [p!.slug, p!])).values()].slice(0, HERO.length);
 // the house favourite: the one tagged «Más vendido» (panel tag wins), else the first in the hero
 const tagOf = (slug: string) => { const t = liveOf(catalog, slug).tag; return t === undefined ? bySlug(slug)?.tag : t; };
 const star = products.find((p) => /más vendido/i.test(tagOf(p.slug) ?? '')) ?? heroList[0] ?? products[0];

@@ -5,6 +5,11 @@ const t = (name: string, label: string, placeholder?: string, textarea = false):
   ({ name, label, type: textarea ? 'textarea' : 'text', admin: placeholder ? { placeholder } : undefined }) as Field
 const img = (name: string, label: string, description?: string): Field =>
   ({ name, label, type: 'upload', relationTo: 'media', admin: { description: description ?? 'Vacío = la foto que trae la tienda.' } }) as Field
+/**
+ * Kept in the database but not shown: the current design has no place for them. Showing a field that changes nothing
+ * on the page would mislead the team; remove `oculto` to bring one back when a section uses it again.
+ */
+const oculto = (f: Field): Field => ({ ...f, admin: { ...(f as { admin?: object }).admin, hidden: true } }) as Field
 const row = (...fields: Field[]): Field => ({ type: 'row', fields })
 const ICONS = [
   { label: 'Escudo', value: 'shield' }, { label: 'Gota', value: 'drop' }, { label: 'Camión', value: 'truck' }, { label: 'Chat', value: 'chat' },
@@ -26,11 +31,12 @@ export const Home: GlobalConfig = {
           fields: [
             t('kicker', 'Antetítulo', 'Perfumería árabe · 100% original'),
             row(t('title', 'Título', 'El arte de llevar'), t('titleAccent', 'Título (parte destacada)', 'una firma.')),
-            t('lead', 'Texto', 'Khamrah, 9 PM, Hawas Ice y más, en frasco de 100 ml o en decants de 3 y 5 ml para descubrirlos en tu piel.', true),
-            row(t('primary', 'Botón principal', 'Explorar colección'), t('secondary', 'Botón secundario', 'Descubrir decants')),
+            t('lead', 'Texto', 'Khamrah, 9 PM, Mandarin Sky y más, en frasco de 100 ml o en decants de 3 y 5 ml para descubrirlos en tu piel.', true),
+            t('primary', 'Botón «Explorar»', 'Explorar colección'),
+            oculto(t('secondary', 'Botón secundario', 'Descubrir decants')),
             {
-              name: 'scenes', label: 'Perfumes del video', type: 'relationship', relationTo: 'products', hasMany: true, maxRows: 3,
-              admin: { description: 'Los 3 frascos que aparecen en el video, en el mismo orden (cada uno se ve 4 segundos). Si cambias el video, cambia estos.' },
+              name: 'scenes', label: 'Perfumes de la portada', type: 'relationship', relationTo: 'products', hasMany: true, maxRows: 5,
+              admin: { description: 'Hasta 5, en este orden. Si eliges menos, se completan con los de la casa: 9 PM, Khamrah, Mandarin Sky, Liquid Brun y Yara Pink. Los ocultos no aparecen. Un perfume creado solo en el panel sale con su «Foto principal».' },
             },
           ],
         },
@@ -39,10 +45,13 @@ export const Home: GlobalConfig = {
           fields: [
             row(t('title', 'Título', 'Elige cómo'), t('titleAccent', 'Título (parte destacada)', 'descubrirlo')),
             t('lead', 'Texto', 'El frasco completo para tu firma de siempre, o un decant para probar antes de decidir.', true),
-            row(t('bottleKicker', 'Frascos: antetítulo', 'Colección completa'), t('bottleTitle', 'Frascos: título', 'Frascos 100 ml'), t('bottleText', 'Frascos: texto', 'Originales, sellados, listos para regalar.')),
+            oculto(t('bottleKicker', 'Frascos: antetítulo', 'Colección completa')),
+            row(t('bottleTitle', 'Frascos: título', 'Frascos 100 ml'), t('bottleText', 'Frascos: texto', 'Originales, sellados, listos para regalar.')),
             img('bottleImage', 'Frascos: foto'),
-            row(t('decantKicker', 'Decants: antetítulo', 'Prueba antes de elegir'), t('decantTitle', 'Decants: título', 'Decants 3 · 5 ml'), t('decantText', 'Decants: texto', 'Todas las fragancias, del frasco original.')),
-            img('decantImage', 'Decants: foto'),
+            oculto(t('decantKicker', 'Decants: antetítulo', 'Prueba antes de elegir')),
+            oculto(t('decantTitle', 'Decants: título', 'Decants 3 · 5 ml')),
+            oculto(t('decantText', 'Decants: texto', 'Todas las fragancias, del frasco original.')),
+            img('decantImage', 'Decant 5 ml: foto', 'Vacío = la foto que trae la tienda. El texto de cada decant se edita en Decants → Recuadros.'),
           ],
         },
         {
@@ -60,7 +69,7 @@ export const Home: GlobalConfig = {
           fields: [
             t('kicker', 'Antetítulo', 'Decants EJH'),
             row(t('title', 'Título', 'Pruébalo en tu piel'), t('titleAccent', 'Título (parte destacada)', 'antes de elegir tu frasco.')),
-            t('text', 'Texto', 'Fraccionamos cada fragancia directamente del frasco original, en atomizadores de vidrio sellados y etiquetados con nombre, volumen y lote.', true),
+            t('text', 'Texto (página Decants)', 'Fraccionamos cada fragancia directamente del frasco original, en atomizadores de vidrio sellados y etiquetados con nombre, volumen y lote.', true),
             {
               name: 'steps', label: 'Pasos', type: 'array', maxRows: 5,
               admin: { description: 'Vacío = los 3 pasos que trae la tienda.' },
@@ -77,6 +86,7 @@ export const Home: GlobalConfig = {
         },
         {
           label: 'Familias', name: 'families',
+          admin: { condition: () => false }, // the home has no families section now (see `oculto`)
           fields: [
             row(t('kicker', 'Antetítulo', 'Encuentra tu firma'), t('title', 'Título', 'Por familia olfativa')),
             t('lead', 'Texto', 'Si ya sabes qué te gusta, empieza por aquí.'),
@@ -93,10 +103,10 @@ export const Home: GlobalConfig = {
             t('quote', 'Frase', '“Un perfume no se elige: se reconoce.”'),
             {
               name: 'items', label: 'Promesas', type: 'array', maxRows: 4,
-              admin: { description: 'Vacío = las 4 que trae la tienda.' },
+              admin: { description: 'Se muestran las 2 primeras, a los lados de la frase. Vacío = las que trae la tienda.' },
               fields: [row({ name: 'icon', label: 'Ícono', type: 'select', options: ICONS, defaultValue: 'shield' } as Field, t('title', 'Título'), t('text', 'Texto'))],
             },
-            t('link', 'Enlace', 'Conoce EJH PRIVÉ'),
+            oculto(t('link', 'Enlace', 'Conoce EJH PRIVÉ')),
           ],
         },
         {
@@ -111,7 +121,7 @@ export const Home: GlobalConfig = {
             t('text', 'Texto', 'Cuéntanos qué perfumes te gustan y te recomendamos tu próxima firma. Si dudas, empieza con un decant de 3 ml.', true),
             t('whatsappMessage', 'Mensaje de WhatsApp', 'Hola EJH PRIVÉ, ¿me ayudan a elegir un perfume?'),
             row(t('primary', 'Botón WhatsApp', 'Asesoría por WhatsApp'), t('secondary', 'Botón secundario', 'Ver decants')),
-            img('image', 'Foto de fondo'),
+            img('image', 'Foto del set de decants', 'Sale en la tarjeta «Set descubrimiento» de la sección Formatos. Vacío = la foto que trae la tienda.'),
           ],
         },
       ],

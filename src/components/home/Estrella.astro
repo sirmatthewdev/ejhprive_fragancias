@@ -7,6 +7,8 @@ import { Image } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
 import { productUrl, type Product } from '../../data/products';
 import { liveOf, type Live } from '../../lib/cms';
+import { getSettings, photoOf } from '../../lib/catalog';
+import Pic from '../ui/Pic.astro';
 import { money } from '../../lib/cart';
 import { CUT, cutoutOf } from '../../lib/cutouts';
 
@@ -14,6 +16,7 @@ interface Props { product: Product; catalog: Map<string, Live> | null }
 const { product: p, catalog } = Astro.props;
 const live = liveOf(catalog, p.slug);
 const cut = cutoutOf(p.slug);
+const foto = photoOf(p, live, (await getSettings()).page) ?? p.img; // no cut-out: the panel's photo, else the built-in one
 const tag = (live.tag === undefined ? p.tag : live.tag) || 'Elegido por la casa';
 const words = (p.accord || p.familyLabel).split(/\s+/).filter((w) => w !== '·');
 const pins = [
@@ -40,7 +43,7 @@ const pins = [
     <div class="estrella__lugar">
     <div class="estrella__peca" data-e-peca>
       {cut ? <Image src={cut} alt={`${p.brand} ${p.name}`} width={CUT.width(cut)} quality={CUT.quality} format={CUT.format} class="h-full w-auto object-contain" />
-           : <Image src={p.img} alt={`${p.brand} ${p.name}`} widths={[360, 560]} sizes="40vw" quality={72} format="webp" class="aspect-[4/5] h-full w-auto rounded-[22px] object-cover" />}
+           : <Pic src={foto} alt={`${p.brand} ${p.name}`} widths={[360, 560]} sizes="40vw" class="aspect-[4/5] h-full w-auto rounded-[22px] object-cover" />}
       {pins.map((pin) => (
         <span class:list={['pino', `pino--${pin.side}`]} style={`left:${pin.x}%;top:${pin.y}%`}>
           <span class="pino__ponto"></span><span class="pino__linha"></span><span class="pino__txt">{pin.label}</span>

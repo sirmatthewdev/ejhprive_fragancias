@@ -43,7 +43,7 @@ const DEFAULTS = {
     kicker: 'Perfumería árabe · 100% original', title: 'El arte de llevar', titleAccent: 'una firma.',
     lead: 'Khamrah, 9 PM, Mandarin Sky y más, en frasco de 100 ml o en decants de 3 y 5 ml para descubrirlos en tu piel.',
     primary: 'Explorar colección', secondary: 'Descubrir decants',
-    scenes: ['khamrah', '9-pm', 'odyssey-mandarin-sky'],
+    scenes: [] as string[], // «Perfumes de la portada»; empty = the house five (pages/index.astro)
   },
   formats: {
     title: 'Elige cómo', titleAccent: 'descubrirlo', lead: 'El frasco completo para tu firma de siempre, o un decant para probar antes de decidir.',
@@ -90,7 +90,7 @@ const media = (m: any): string | undefined => {
   if (!u) return undefined;
   return /^https?:/.test(u) ? u : `${CMS_URL}${u}`;
 };
-const slugs = (v: unknown) => (Array.isArray(v) ? v.map((x: any) => x?.slug).filter(Boolean) as string[] : []);
+const slugs = (v: unknown) => (Array.isArray(v) ? v.map((x: any) => x?.slug?.toLowerCase()).filter(Boolean) as string[] : []);
 /** copy every non-empty text of `src` over `base` (only keys `base` already has) */
 const texts = <T extends Record<string, unknown>>(base: T, src: any): T => {
   const out: Record<string, unknown> = { ...base };
@@ -105,7 +105,7 @@ function merge(home: any, brands: any[] | null, faqs: any[] | null): HomeContent
   const chipRows = (h.decants?.chips ?? []).map((c: any) => ({ value: str(c.value), label: str(c.label) ?? '' })).filter((c: any) => c.value);
   const trustRows = (h.trust?.items ?? []).map((i: any) => ({ icon: (i.icon ?? 'shield') as IconName, title: str(i.title), text: str(i.text) ?? '' })).filter((i: any) => i.title);
   return {
-    hero: { ...texts(d.hero, h.hero), scenes: slugs(h.hero?.scenes).length ? slugs(h.hero?.scenes) : d.hero.scenes },
+    hero: { ...texts(d.hero, h.hero), scenes: slugs(h.hero?.scenes) },
     formats: { ...texts(d.formats, h.formats), bottleImage: media(h.formats?.bottleImage) ?? d.formats.bottleImage, decantImage: media(h.formats?.decantImage) ?? d.formats.decantImage },
     collection: { ...texts(d.collection, h.collection), slugs: slugs(h.collection?.products) },
     decants: {
